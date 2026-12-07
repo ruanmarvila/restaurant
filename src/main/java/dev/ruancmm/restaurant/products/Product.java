@@ -49,6 +49,22 @@ public class Product {
 
     public Product() {}
 
+    public Product(
+        ProductCategory category,
+        String name,
+        String description,
+        BigDecimal price,
+        Boolean available,
+        Integer preparationTimeMinutes
+    ) {
+        this.category = category;
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.available = available;
+        this.preparationTimeMinutes = preparationTimeMinutes;
+    }
+
     @PrePersist
     public void prePersist() {
         createdAt = Instant.now();
