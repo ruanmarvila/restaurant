@@ -41,6 +41,12 @@ public class Order {
 
     public Order() {}
 
+    public Order(RestaurantTable restaurantTable, OrderStatus status, String observation) {
+        this.restaurantTable = restaurantTable;
+        this.status = status;
+        this.observation = observation;
+    }
+
     @PrePersist
     public void prePersist() {
         openedAt = Instant.now();
