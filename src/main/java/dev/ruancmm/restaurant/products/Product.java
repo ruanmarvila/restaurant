@@ -65,6 +65,22 @@ public class Product {
         this.preparationTimeMinutes = preparationTimeMinutes;
     }
 
+    public void update(
+        ProductCategory category,
+        String name,
+        String description,
+        BigDecimal price,
+        Boolean available,
+        Integer preparationTimeMinutes
+    ) {
+        this.category = category;
+        setName(name);
+        this.description = description;
+        setPrice(price);
+        setAvailable(available);
+        setPreparationTimeMinutes(preparationTimeMinutes);
+    }
+
     @PrePersist
     public void prePersist() {
         createdAt = Instant.now();
@@ -92,6 +108,9 @@ public class Product {
     }
 
     public void setName(String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("name not must be null");
+        }
         this.name = name;
     }
 
@@ -108,6 +127,9 @@ public class Product {
     }
 
     public void setPrice(BigDecimal price) {
+        if (price == null || price.signum() < 0) {
+            throw new IllegalArgumentException("price not must be negative");
+        }
         this.price = price;
     }
 
@@ -116,7 +138,7 @@ public class Product {
     }
 
     public void setAvailable(Boolean available) {
-        this.available = available;
+        this.available = available != null ? available : true;
     }
 
     public Integer getPreparationTimeMinutes() {
@@ -124,6 +146,9 @@ public class Product {
     }
 
     public void setPreparationTimeMinutes(Integer preparationTimeMinutes) {
+        if (preparationTimeMinutes == null || preparationTimeMinutes < 0) {
+            throw new IllegalArgumentException("preparationTimeMinutes not must be negative");
+        }
         this.preparationTimeMinutes = preparationTimeMinutes;
     }
 
