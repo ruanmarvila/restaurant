@@ -5,6 +5,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import dev.ruancmm.restaurant.core.exception.InactiveResourceException;
+import dev.ruancmm.restaurant.core.exception.ResourceNotFoundException;
+
 
 @Service 
 public class ProductService {
@@ -19,7 +22,7 @@ public class ProductService {
 
     public ProductResponse register(ProductRequest request) {
         ProductCategory category = categoryRepository.findById(request.categoryId())
-            .orElseThrow(() -> new RuntimeException("Category not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
 
         Product product = request.toEntity(category);
         return ProductResponse.fromEntity(repository.save(product));
@@ -31,18 +34,18 @@ public class ProductService {
 
     public ProductResponse getById(Long id) {
         return ProductResponse.fromEntity(repository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Product not found")));
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found")));
     }
 
     @Transactional
     public ProductResponse update(Long id, ProductRequest request) {
         Product product = repository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Product not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
         ProductCategory category = categoryRepository.findById(request.categoryId())
-            .orElseThrow(() -> new RuntimeException("Category not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
 
         if (!category.getActive()) {
-            throw new RuntimeException("Category is inactive");
+            throw new InactiveResourceException("Category is inactive");
         }
         
         product.update(category, request.name(), request.description(), request.price(), request.available(), request.preparationTimeMinutes());
