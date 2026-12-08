@@ -1,5 +1,7 @@
 package dev.ruancmm.restaurant.orders;
 
+import java.util.List;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
@@ -41,5 +43,18 @@ public class OrderController {
     public OrderResponse get(@PathVariable Long id) {
         return service.getById(id);
     }
-}
 
+    @PostMapping("/{orderId}/items")
+    @ResponseStatus(code = HttpStatus.CREATED)
+    public OrderItemResponse addItem(
+        @PathVariable Long orderId, 
+        @RequestBody @Valid OrderItemRequest request
+    ) {
+        return service.addItem(orderId, request);
+    }
+
+    @GetMapping("/{orderId}/items")
+    public List<OrderItemResponse> listItems(@PathVariable Long orderId) {
+        return service.listItems(orderId);
+    }
+}

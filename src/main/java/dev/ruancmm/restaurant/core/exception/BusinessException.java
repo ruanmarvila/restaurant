@@ -2,7 +2,7 @@ package dev.ruancmm.restaurant.core.exception;
 
 import org.springframework.http.HttpStatus;
 
-public sealed abstract class BusinessException extends RuntimeException permits ResourceNotFoundException, InactiveResourceException {
+public sealed abstract class BusinessException extends RuntimeException permits ResourceNotFoundException, ConflictException {
 
     private HttpStatus status;
 

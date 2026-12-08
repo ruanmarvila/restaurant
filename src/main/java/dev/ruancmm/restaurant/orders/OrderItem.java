@@ -54,6 +54,22 @@ public class OrderItem {
 
     public OrderItem() {}
 
+    public OrderItem(
+        Order order, 
+        Product product, 
+        Integer quantity, 
+        BigDecimal unitPrice, 
+        String observation, 
+        OrderItemStatus status
+    ) {
+        this.order = order;
+        this.product = product;
+        setQuantity(quantity);
+        setUnitPrice(unitPrice);
+        this.observation = observation;
+        setStatus(status);
+    }
+
     public Long getId() {
         return id;
     }
@@ -79,6 +95,9 @@ public class OrderItem {
     }
 
     public void setQuantity(Integer quantity) {
+        if (quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
         this.quantity = quantity;
     }
 
@@ -87,6 +106,9 @@ public class OrderItem {
     }
 
     public void setUnitPrice(BigDecimal unitPrice) {
+        if (unitPrice == null || unitPrice.signum() < 0) {
+            throw new IllegalArgumentException("Unit price must be positive");
+        }
         this.unitPrice = unitPrice;
     }
 
@@ -103,7 +125,7 @@ public class OrderItem {
     }
 
     public void setStatus(OrderItemStatus status) {
-        this.status = status;
+        this.status = status != null ? status : OrderItemStatus.PENDING;
     }
 
     public Instant getPreparationStartedAt() {

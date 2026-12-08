@@ -2,9 +2,9 @@ package dev.ruancmm.restaurant.core.exception;
 
 import org.springframework.http.HttpStatus;
 
-public final class InactiveResourceException extends BusinessException {
+public final class ConflictException extends BusinessException {
 
-    public InactiveResourceException(String message) {
+    public ConflictException(String message) {
         super(message, HttpStatus.CONFLICT);
     }
 

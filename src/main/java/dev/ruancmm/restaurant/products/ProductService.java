@@ -5,7 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.ruancmm.restaurant.core.exception.InactiveResourceException;
+import dev.ruancmm.restaurant.core.exception.ConflictException;
 import dev.ruancmm.restaurant.core.exception.ResourceNotFoundException;
 
 
@@ -45,7 +45,7 @@ public class ProductService {
             .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
 
         if (!category.getActive()) {
-            throw new InactiveResourceException("Category is inactive");
+            throw new ConflictException("Category is inactive");
         }
         
         product.update(category, request.name(), request.description(), request.price(), request.available(), request.preparationTimeMinutes());
