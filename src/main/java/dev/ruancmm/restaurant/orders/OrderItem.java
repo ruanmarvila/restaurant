@@ -3,6 +3,7 @@ package dev.ruancmm.restaurant.orders;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+import dev.ruancmm.restaurant.core.exception.ConflictException;
 import dev.ruancmm.restaurant.products.Product;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -68,6 +69,20 @@ public class OrderItem {
         setUnitPrice(unitPrice);
         this.observation = observation;
         setStatus(status);
+    }
+
+    public void changeStatus(OrderItemStatus next, Instant now) {
+        if (!status.canTransitionTo(next)) {
+            throw new ConflictException("Cannot change status from " + this.status + " to " + next);
+        }
+        this.status = next;
+
+        switch (next) {
+            case IN_PREPARATION -> this.preparationStartedAt = now;
+            case READY -> this.readyAt = now;
+            case DELIVERED -> this.deliveredAt = now;
+            default -> { }
+        }
     }
 
     public Long getId() {
