@@ -44,6 +44,20 @@ public class BillClosing {
 
     public BillClosing() {}
 
+    public BillClosing(
+        Order order, 
+        BigDecimal subtotal, 
+        BigDecimal serviceFee, 
+        BigDecimal discount, 
+        BigDecimal total
+    ) {
+        this.order = order;
+        setSubtotal(subtotal);
+        setServiceFee(serviceFee);
+        setDiscount(discount);
+        setTotal(total);
+    }
+
     @PrePersist 
     public void prePersist() {
         closedAt = Instant.now();
@@ -66,6 +80,9 @@ public class BillClosing {
     }
 
     public void setSubtotal(BigDecimal subtotal) {
+        if (subtotal == null || subtotal.signum() < 0) {
+            throw new IllegalArgumentException("Subtotal not be must negative");
+        }
         this.subtotal = subtotal;
     }
 
@@ -74,6 +91,9 @@ public class BillClosing {
     }
 
     public void setServiceFee(BigDecimal serviceFee) {
+        if (serviceFee == null || serviceFee.signum() < 0) {
+            throw new IllegalArgumentException("Service fee not be must negative");
+        }
         this.serviceFee = serviceFee;
     }
 
@@ -82,6 +102,9 @@ public class BillClosing {
     }
 
     public void setDiscount(BigDecimal discount) {
+        if (discount == null || discount.signum() < 0) {
+            throw new IllegalArgumentException("Discount not be must negative");
+        }
         this.discount = discount;
     }
 
@@ -90,6 +113,9 @@ public class BillClosing {
     }
 
     public void setTotal(BigDecimal total) {
+        if (total == null || total.signum() < 0) {
+            throw new IllegalArgumentException("Total not be must negative");
+        }
         this.total = total;
     }
 
