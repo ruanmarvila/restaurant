@@ -58,6 +58,7 @@ public class BillClosingService {
             throw new ConflictException("All items can be delivered to closing a bill");
         }
 
+        @SuppressWarnings("null")
         BigDecimal subtotal = items
             .stream()
             .map(item -> item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
@@ -73,6 +74,11 @@ public class BillClosingService {
 
         orderRepository.save(order);
         return BillClosingResponse.fromEntity(repository.save(closing));
+    }
+
+    public BillClosingResponse getByOrderId(Long orderId) {
+        return BillClosingResponse.fromEntity(repository.findByOrderId(orderId)
+            .orElseThrow(() -> new ResourceNotFoundException("Bill not found")));
     }
 
 }
