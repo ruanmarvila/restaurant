@@ -47,6 +47,20 @@ public class Payment {
 
     public Payment() {}
 
+    public Payment(
+        Order order,
+        PaymentMethod paymentMethod,
+        PaymentStatus status,
+        BigDecimal amount,
+        Instant paidAt
+    ) {
+        this.order = order;
+        this.paymentMethod = paymentMethod;
+        this.status = status;
+        this.amount = amount;
+        this.paidAt = paidAt;
+    }
+
     @PrePersist
     public void prePersist() {
         createdAt = Instant.now();
