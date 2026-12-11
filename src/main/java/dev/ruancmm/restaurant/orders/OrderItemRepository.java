@@ -16,10 +16,10 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
     @Query(
         """
         SELECT i
-        FROM order_items i
+        FROM OrderItem i
         JOIN FETCH i.product
         JOIN FETCH i.order o
-        JOIN FETCH o.table
+        JOIN FETCH o.restaurantTable
         WHERE i.status = :status
         ORDER BY i.id
         """)
