@@ -1,5 +1,7 @@
 package dev.ruancmm.restaurant.tables;
 
+import java.util.Objects;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -29,6 +31,12 @@ public class RestaurantTable {
     private TableStatus status = TableStatus.FREE;
 
     public RestaurantTable() {}
+
+    public RestaurantTable(Integer number, String description, Integer capacity) {
+        this.number = Objects.requireNonNull(number);
+        this.description = description;
+        this.capacity = capacity != null ? capacity : 4;
+    }
 
     public Long getId() {
         return id;
