@@ -43,4 +43,9 @@ public class KitchenController {
     public KitchenItemResponse toDelivered(@PathVariable Long itemId) {
         return service.changeStatus(itemId, OrderItemStatus.DELIVERED);
     }
+
+    @PatchMapping("/items/{itemId}/cancel")
+    public KitchenItemResponse toCanceled(@PathVariable Long itemId) {
+        return service.changeStatus(itemId, OrderItemStatus.CANCELED);
+    }
 }
