@@ -23,6 +23,11 @@ public class ProductCategory {
 
     public ProductCategory() {}
 
+    public ProductCategory(String name, Boolean active) {
+        this.name = name;
+        this.active = active != null ? active : true;
+    }
+
     public Long getId() {
         return id;
     }
