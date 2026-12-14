@@ -61,6 +61,7 @@ public class BillClosingService {
         @SuppressWarnings("null")
         BigDecimal subtotal = items
             .stream()
+            .filter(item -> item.getStatus() != OrderItemStatus.CANCELED)
             .map(item -> item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
