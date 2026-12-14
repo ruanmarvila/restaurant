@@ -146,7 +146,7 @@ public class Product {
     }
 
     public void setPreparationTimeMinutes(Integer preparationTimeMinutes) {
-        if (preparationTimeMinutes == null || preparationTimeMinutes < 0) {
+        if (preparationTimeMinutes != null && preparationTimeMinutes < 0) {
             throw new IllegalArgumentException("preparationTimeMinutes not must be negative");
         }
         this.preparationTimeMinutes = preparationTimeMinutes;

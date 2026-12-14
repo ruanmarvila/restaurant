@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping(value = "/products/categories/", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "/products/categories", produces = MediaType.APPLICATION_JSON_VALUE)
 public class ProductCategoryController {
 
     private final ProductCategoryService service;
