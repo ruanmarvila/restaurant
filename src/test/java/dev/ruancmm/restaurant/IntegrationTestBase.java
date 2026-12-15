@@ -1,13 +1,21 @@
 package dev.ruancmm.restaurant;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import java.util.UUID;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import dev.ruancmm.restaurant.payments.PaymentClient;
+import dev.ruancmm.restaurant.payments.PaymentResponse;
 import dev.ruancmm.restaurant.support.TestApi;
 
 @SpringBootTest
@@ -21,6 +29,9 @@ public abstract class IntegrationTestBase {
     @Autowired
     protected JdbcTemplate jdbc;
 
+    @MockitoBean
+    protected PaymentClient paymentClient;
+
     protected TestApi api;
 
     @BeforeEach
@@ -31,5 +42,7 @@ public abstract class IntegrationTestBase {
                      products, product_categories, restaurant_tables
             RESTART IDENTITY CASCADE
             """);
+        when(paymentClient.process(any()))
+            .thenReturn(new PaymentResponse("APPROVED", UUID.randomUUID().toString()));
     }
 }

@@ -54,6 +54,10 @@ public class TestApi {
         return idOf(postOrder(tableId).andExpect(status().isCreated()));
     }
 
+    public ResultActions getOrder(long id) throws Exception {
+        return mockMvc.perform(get("/orders/{id}", id));
+    }
+
     public ResultActions postCategoryJson(String json) throws Exception {
         return mockMvc.perform(post("/products/categories")
             .contentType(MediaType.APPLICATION_JSON)
@@ -177,6 +181,19 @@ public class TestApi {
                     "discount": 0
                 }
                 """));
+    }
+
+    public long closeBill(long orderId) throws Exception {
+        return idOf(postCloseBill(orderId).andExpect(status().isCreated()));
+    }
+
+    public ResultActions postPay(long orderId, String paymentMethod) throws Exception {
+        return mockMvc.perform(post("/orders/{orderId}/pay", orderId)
+            .param("paymentMethod", paymentMethod));
+    }
+
+    public void pay(long orderId, String paymentMethod) throws Exception {
+        postPay(orderId, paymentMethod).andExpect(status().isOk());
     }
 
     private long idOf(ResultActions result) throws Exception {
