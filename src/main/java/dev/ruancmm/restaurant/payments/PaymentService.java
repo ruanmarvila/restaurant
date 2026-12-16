@@ -8,8 +8,8 @@ import dev.ruancmm.restaurant.orders.BillClosing;
 import dev.ruancmm.restaurant.orders.BillClosingRepository;
 import dev.ruancmm.restaurant.orders.Order;
 import dev.ruancmm.restaurant.orders.OrderStatus;
-import dev.ruancmm.restaurant.tables.RestaurantTable;
-import dev.ruancmm.restaurant.tables.TableStatus;
+import dev.ruancmm.restaurant.tables.internal.RestaurantTable;
+import dev.ruancmm.restaurant.tables.internal.TableStatus;
 
 @Service
 public class PaymentService {

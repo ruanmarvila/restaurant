@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.tables;
+package dev.ruancmm.restaurant.tables.internal;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

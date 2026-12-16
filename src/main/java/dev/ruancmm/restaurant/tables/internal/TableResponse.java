@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.tables;
+package dev.ruancmm.restaurant.tables.internal;
 
 public record TableResponse(
     Long id,

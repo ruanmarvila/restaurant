@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.tables;
+package dev.ruancmm.restaurant.tables.internal;
 
 import java.net.URI;
 import java.util.List;

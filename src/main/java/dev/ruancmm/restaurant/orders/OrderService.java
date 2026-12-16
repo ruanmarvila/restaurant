@@ -10,9 +10,9 @@ import dev.ruancmm.restaurant.core.ConflictException;
 import dev.ruancmm.restaurant.core.ResourceNotFoundException;
 import dev.ruancmm.restaurant.products.Product;
 import dev.ruancmm.restaurant.products.ProductRepository;
-import dev.ruancmm.restaurant.tables.RestaurantTable;
-import dev.ruancmm.restaurant.tables.RestaurantTableRepository;
-import dev.ruancmm.restaurant.tables.TableStatus;
+import dev.ruancmm.restaurant.tables.internal.RestaurantTable;
+import dev.ruancmm.restaurant.tables.internal.RestaurantTableRepository;
+import dev.ruancmm.restaurant.tables.internal.TableStatus;
 
 @Service
 public class OrderService {

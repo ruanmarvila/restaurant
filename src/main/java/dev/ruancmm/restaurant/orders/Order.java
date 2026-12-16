@@ -2,7 +2,7 @@ package dev.ruancmm.restaurant.orders;
 
 import java.time.Instant;
 
-import dev.ruancmm.restaurant.tables.RestaurantTable;
+import dev.ruancmm.restaurant.tables.internal.RestaurantTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
