@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,12 +22,9 @@ import jakarta.validation.Valid;
 public class OrderController {
 
     private final OrderService service;
-    private final PaymentService paymentService;
 
     public OrderController(OrderService service, PaymentService paymentService) {
         this.service = service;
-        this.paymentService = paymentService;
-
     }
 
     @PostMapping
@@ -61,10 +57,5 @@ public class OrderController {
     @GetMapping("/{orderId}/items")
     public List<OrderItemResponse> listItems(@PathVariable Long orderId) {
         return service.listItems(orderId);
-    }
-
-    @PostMapping("/{orderId}/pay")
-    public void pay(@PathVariable Long orderId, @RequestParam String paymentMethod) {
-        paymentService.pay(orderId, paymentMethod);
     }
 }

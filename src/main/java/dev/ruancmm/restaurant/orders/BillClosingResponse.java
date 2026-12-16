@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.payments;
+package dev.ruancmm.restaurant.orders;
 
 import java.math.BigDecimal;
 import java.time.Instant;

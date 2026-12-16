@@ -1,9 +1,8 @@
-package dev.ruancmm.restaurant.payments;
+package dev.ruancmm.restaurant.orders;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 
-import dev.ruancmm.restaurant.orders.Order;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

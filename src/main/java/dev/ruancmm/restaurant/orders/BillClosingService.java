@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.payments;
+package dev.ruancmm.restaurant.orders;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -8,12 +8,6 @@ import org.springframework.stereotype.Service;
 
 import dev.ruancmm.restaurant.core.exception.ConflictException;
 import dev.ruancmm.restaurant.core.exception.ResourceNotFoundException;
-import dev.ruancmm.restaurant.orders.Order;
-import dev.ruancmm.restaurant.orders.OrderItem;
-import dev.ruancmm.restaurant.orders.OrderItemRepository;
-import dev.ruancmm.restaurant.orders.OrderItemStatus;
-import dev.ruancmm.restaurant.orders.OrderRepository;
-import dev.ruancmm.restaurant.orders.OrderStatus;
 
 @Service 
 public class BillClosingService {
