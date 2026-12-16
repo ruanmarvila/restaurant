@@ -3,7 +3,7 @@ package dev.ruancmm.restaurant.payments;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.ruancmm.restaurant.core.exception.ResourceNotFoundException;
+import dev.ruancmm.restaurant.core.ResourceNotFoundException;
 import dev.ruancmm.restaurant.orders.BillClosing;
 import dev.ruancmm.restaurant.orders.BillClosingRepository;
 import dev.ruancmm.restaurant.orders.Order;

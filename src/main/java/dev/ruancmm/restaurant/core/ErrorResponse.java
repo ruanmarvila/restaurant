@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.core.exception;
+package dev.ruancmm.restaurant.core;
 
 import java.time.Instant;
 import java.util.List;

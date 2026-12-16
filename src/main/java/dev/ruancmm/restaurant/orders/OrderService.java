@@ -6,8 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import dev.ruancmm.restaurant.core.exception.ConflictException;
-import dev.ruancmm.restaurant.core.exception.ResourceNotFoundException;
+import dev.ruancmm.restaurant.core.ConflictException;
+import dev.ruancmm.restaurant.core.ResourceNotFoundException;
 import dev.ruancmm.restaurant.products.Product;
 import dev.ruancmm.restaurant.products.ProductRepository;
 import dev.ruancmm.restaurant.tables.RestaurantTable;

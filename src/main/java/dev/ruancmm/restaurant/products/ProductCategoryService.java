@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import dev.ruancmm.restaurant.core.exception.ConflictException;
+import dev.ruancmm.restaurant.core.ConflictException;
 
 @Service
 public class ProductCategoryService {

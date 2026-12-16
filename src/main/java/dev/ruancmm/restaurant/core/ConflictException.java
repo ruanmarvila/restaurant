@@ -1,8 +1,8 @@
-package dev.ruancmm.restaurant.core.exception;
+package dev.ruancmm.restaurant.core;
 
 import org.springframework.http.HttpStatus;
 
-public final class ConflictException extends BusinessException {
+public class ConflictException extends BusinessException {
 
     public ConflictException(String message) {
         super(message, HttpStatus.CONFLICT);

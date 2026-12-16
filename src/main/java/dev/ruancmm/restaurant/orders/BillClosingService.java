@@ -6,8 +6,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import dev.ruancmm.restaurant.core.exception.ConflictException;
-import dev.ruancmm.restaurant.core.exception.ResourceNotFoundException;
+import dev.ruancmm.restaurant.core.ConflictException;
+import dev.ruancmm.restaurant.core.ResourceNotFoundException;
 
 @Service 
 public class BillClosingService {

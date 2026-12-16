@@ -3,7 +3,7 @@ package dev.ruancmm.restaurant.orders;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-import dev.ruancmm.restaurant.core.exception.ConflictException;
+import dev.ruancmm.restaurant.core.ConflictException;
 import dev.ruancmm.restaurant.products.Product;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

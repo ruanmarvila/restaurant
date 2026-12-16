@@ -1,8 +1,8 @@
-package dev.ruancmm.restaurant.core.exception;
+package dev.ruancmm.restaurant.core;
 
 import org.springframework.http.HttpStatus;
 
-public final class ResourceNotFoundException extends BusinessException {
+public class ResourceNotFoundException extends BusinessException {
 
     public ResourceNotFoundException(String message) {
         super(message, HttpStatus.NOT_FOUND);

@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.core.exception;
+package dev.ruancmm.restaurant.core;
 
 import java.time.Instant;
 import java.util.List;
@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice 
-public class GlobalExceptionHandle {
+class GlobalExceptionHandle {
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponse> handlerBusinessException(BusinessException ex) {

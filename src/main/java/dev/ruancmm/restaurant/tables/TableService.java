@@ -6,8 +6,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.ruancmm.restaurant.core.exception.ConflictException;
-import dev.ruancmm.restaurant.core.exception.ResourceNotFoundException;
+import dev.ruancmm.restaurant.core.ConflictException;
+import dev.ruancmm.restaurant.core.ResourceNotFoundException;
 
 @Service
 public class TableService {
