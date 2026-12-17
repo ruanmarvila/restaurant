@@ -9,12 +9,14 @@ import java.util.concurrent.Executors;
 
 import org.springframework.scheduling.annotation.Scheduled;
 
+import dev.ruancmm.restaurant.tables.TableApi;
+
 public class KitchenWorker {
 
     private final OrderItemRepository itemRepository;
     private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
 
-    public KitchenWorker(OrderItemRepository itemRepository) {
+    public KitchenWorker(OrderItemRepository itemRepository, TableApi tableApi) {
         this.itemRepository = itemRepository;
     }
 
@@ -51,7 +53,7 @@ public class KitchenWorker {
                 Time in preparation: %d minutes
                 """.formatted(
                     item.getOrder().getId(),
-                    item.getOrder().getRestaurantTable().getNumber(),
+                    item.getOrder().getTableId(),
                     item.getProduct().getName(),
                     preparationTime,
                     minutes

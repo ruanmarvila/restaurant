@@ -1,5 +1,8 @@
 package dev.ruancmm.restaurant.orders;
 
+import java.util.Arrays;
+import java.util.List;
+
 public enum OrderItemStatus {
     PENDING, IN_PREPARATION, READY, DELIVERED, CLOSED, CANCELED;
 
@@ -11,5 +14,18 @@ public enum OrderItemStatus {
             case DELIVERED -> next == CLOSED;
             case CLOSED, CANCELED -> false;
         };
+    }
+
+    public boolean isFinal() {
+        return switch (this) {
+            case DELIVERED, CLOSED, CANCELED -> true;
+            case PENDING, IN_PREPARATION, READY -> false;
+        };
+    }
+
+    public static List<OrderItemStatus> openStatus() {
+        return Arrays.stream(values())
+            .filter(s -> !s.isFinal())
+            .toList();
     }
 }

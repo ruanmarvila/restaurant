@@ -1,6 +1,6 @@
 package dev.ruancmm.restaurant.tables.internal;
 
-public record TableResponse(
+record TableResponse(
     Long id,
     Integer number,
     String description,
@@ -8,12 +8,13 @@ public record TableResponse(
     TableStatus status
 ) {
 
-    public static TableResponse fromEntity(RestaurantTable table) {
-        return new TableResponse(table.getId(),
-         table.getNumber(), 
-         table.getDescription(), 
-         table.getCapacity(), 
-         table.getStatus()
+    static TableResponse fromEntity(RestaurantTable table) {
+        return new TableResponse(
+            table.getId(),
+            table.getNumber(), 
+            table.getDescription(), 
+            table.getCapacity(), 
+            table.getStatus()
         );
     }
 }

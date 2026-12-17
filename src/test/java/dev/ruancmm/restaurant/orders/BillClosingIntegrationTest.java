@@ -38,7 +38,7 @@ public class BillClosingIntegrationTest extends IntegrationTestBase {
         long pratoB = api.createProduct(categoryId, "Prato B", new BigDecimal("5.50"));
 
         addItemToDelivered(orderId, pratoA, 2);
-        addItemToDelivered(orderId, pratoB, 1);
+        api.addItem(orderId, pratoB, 1);
 
         api.postCloseBill(orderId)
             .andExpect(status().isConflict());

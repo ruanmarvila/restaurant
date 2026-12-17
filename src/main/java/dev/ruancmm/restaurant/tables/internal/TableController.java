@@ -16,7 +16,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping(value = "/tables", produces = MediaType.APPLICATION_JSON_VALUE)
-public class TableController {
+class TableController {
 
     private final TableService service;
 

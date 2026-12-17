@@ -1,7 +1,7 @@
 package dev.ruancmm.restaurant.tables.internal;
 
-import java.util.Objects;
-
+import dev.ruancmm.restaurant.core.ConflictException;
+import dev.ruancmm.restaurant.tables.TableSummary;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,7 +13,9 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "restaurant_tables")
-public class RestaurantTable {
+class RestaurantTable {
+
+    private static final int DEFAULT_CAPACITY = 4;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,55 +24,67 @@ public class RestaurantTable {
     @Column(nullable = false, unique = true)
     private Integer number;
 
+    @Column(length = 100)
     private String description;
 
     @Column(nullable = false)
     private Integer capacity;
 
     @Enumerated(EnumType.STRING)
-    private TableStatus status = TableStatus.FREE;
+    @Column(nullable = false, length = 20)
+    private TableStatus status;
 
-    public RestaurantTable() {}
+    protected  RestaurantTable() {}
 
-    public RestaurantTable(Integer number, String description, Integer capacity) {
-        this.number = Objects.requireNonNull(number);
+    RestaurantTable(Integer number, String description, Integer capacity) {
+        this.number = requirePositive(number, "Number");
         this.description = description;
-        this.capacity = capacity != null ? capacity : 4;
+        this.capacity = capacity == null ? DEFAULT_CAPACITY : requirePositive(capacity, "Capacity");
+        this.status = TableStatus.FREE;
     }
 
-    public Long getId() {
+    void occupy() {
+        if (this.status != TableStatus.FREE) {
+            throw new ConflictException("Table " + this.number + " is not free");
+        }
+        this.status = TableStatus.OCCUPIED;
+    }
+
+    void release() {
+        if (this.status != TableStatus.OCCUPIED) {
+            throw new ConflictException("Table " + this.number + " is not occupied");
+        }
+        this.status = TableStatus.FREE;
+    }
+
+    TableSummary toSummary() {
+        return new TableSummary(id, number, description, capacity);
+    }
+
+    private static Integer requirePositive(Integer value, String field) {
+        if (value == null || value <= 0) {
+            throw new IllegalArgumentException(field + " must be positive");
+        }
+        return value;
+    }
+
+    Long getId() {
         return id;
     }
 
-    public Integer getNumber() {
+    Integer getNumber() {
         return number;
     }
 
-    public void setNumber(Integer number) {
-        this.number = number;
-    }
-
-    public String getDescription() {
+    String getDescription() {
         return description;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public Integer getCapacity() {
+    Integer getCapacity() {
         return capacity;
     }
 
-    public void setCapacity(Integer capacity) {
-        this.capacity = capacity;
-    }
-
-    public TableStatus getStatus() {
+    TableStatus getStatus() {
         return status;
-    }
-
-    public void setStatus(TableStatus status) {
-        this.status = status;
     }
 }

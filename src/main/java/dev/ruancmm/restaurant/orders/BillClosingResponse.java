@@ -3,6 +3,8 @@ package dev.ruancmm.restaurant.orders;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+import dev.ruancmm.restaurant.tables.TableSummary;
+
 public record BillClosingResponse(
     Long id,
     Long orderId,
@@ -14,11 +16,11 @@ public record BillClosingResponse(
     Instant closedAt
 ) {
 
-    public static BillClosingResponse fromEntity(BillClosing closing) {
+    public static BillClosingResponse fromEntity(BillClosing closing, TableSummary table) {
         return new BillClosingResponse(
             closing.getId(),
             closing.getOrder().getId(),
-            closing.getOrder().getRestaurantTable().getNumber(),
+            table.number(),
             closing.getSubtotal(),
             closing.getServiceFee(),
             closing.getDiscount(),

@@ -2,6 +2,8 @@ package dev.ruancmm.restaurant.orders;
 
 import java.math.BigDecimal;
 
+import dev.ruancmm.restaurant.tables.TableSummary;
+
 public record KitchenItemResponse(
     Long itemId,
     Long orderId,
@@ -13,11 +15,11 @@ public record KitchenItemResponse(
     OrderItemStatus status
 ) {
 
-    public static KitchenItemResponse fromEntity(OrderItem item) {
+    public static KitchenItemResponse fromEntity(OrderItem item, TableSummary table) {
         return new KitchenItemResponse(
             item.getId(),
             item.getOrder().getId(),
-            item.getOrder().getRestaurantTable().getNumber(),
+            table.number(),
             item.getProduct().getName(),
             item.getQuantity(),
             item.getObservation(),

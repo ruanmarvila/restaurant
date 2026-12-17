@@ -1,67 +1,76 @@
 package dev.ruancmm.restaurant.orders;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import dev.ruancmm.restaurant.core.ConflictException;
 import dev.ruancmm.restaurant.core.ResourceNotFoundException;
 import dev.ruancmm.restaurant.products.Product;
 import dev.ruancmm.restaurant.products.ProductRepository;
-import dev.ruancmm.restaurant.tables.internal.RestaurantTable;
-import dev.ruancmm.restaurant.tables.internal.RestaurantTableRepository;
-import dev.ruancmm.restaurant.tables.internal.TableStatus;
+import dev.ruancmm.restaurant.tables.TableApi;
+import dev.ruancmm.restaurant.tables.TableSummary;
 
 @Service
 public class OrderService {
 
     private final OrderRepository repository;
-    private final RestaurantTableRepository tableRepository;
     private final ProductRepository productRepository;
     private final OrderItemRepository itemRepository;
+    private final TableApi tableApi;
 
     public OrderService(
         OrderRepository repository, 
-        RestaurantTableRepository tableRepository, 
         ProductRepository productRepository, 
-        OrderItemRepository itemRepository
+        OrderItemRepository itemRepository,
+        TableApi tableApi
     ) {
         this.repository = repository;
-        this.tableRepository = tableRepository;
         this.productRepository = productRepository;
         this.itemRepository = itemRepository;
+        this.tableApi = tableApi;
     }
 
+    @Transactional
     public OrderResponse open(OrderRequest request) {
-        RestaurantTable table = tableRepository.findById(request.tableId())
-            .orElseThrow(() -> new ResourceNotFoundException("Restaurant table not found"));
+        TableSummary table = tableApi.getById(request.tableId());
 
-        if (table.getStatus() != TableStatus.FREE) {
-            throw new ConflictException("Table is not free");
-        }
+        Order order = new Order(table.id(), OrderStatus.OPEN, request.description());
+        tableApi.occupy(table.id());
 
-        Order order = new Order(table, OrderStatus.OPEN, request.description());
-
-        table.setStatus(TableStatus.OCCUPIED);
-        tableRepository.save(table);
-
-        return OrderResponse.fromEntity(repository.save(order));
+        return OrderResponse.fromEntity(repository.save(order), table);
     }
 
+    @SuppressWarnings("null")
+    @Transactional(readOnly = true)
     public Page<OrderResponse> list(Pageable pageable) {
-        return repository.findAll(pageable).map(OrderResponse::fromEntity);
+        Page<Order> page = repository.findAll(pageable);
+
+        Set<Long> itemIds = page.getContent().stream()
+            .map(Order::getTableId)
+            .collect(Collectors.toSet());
+        
+        Map<Long, TableSummary> tables = tableApi.findAllByids(itemIds);
+
+        return page.map(order -> OrderResponse.fromEntity(order, tables.get(order.getTableId())));
     }
 
+    @Transactional(readOnly = true)
     public OrderResponse getById(Long id) {
-        return OrderResponse.fromEntity(repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Order not found")));
+        Order order = find(id);
+        TableSummary table = tableApi.getById(order.getTableId());
+        return OrderResponse.fromEntity(order, table);
     }
 
+    @Transactional
     public OrderItemResponse addItem(Long orderId, OrderItemRequest request) {
-        Order order = repository.findById(orderId)
-            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+        Order order = find(orderId);
 
         if (order.getStatus() != OrderStatus.OPEN) {
             throw new ConflictException("Order is not open");
@@ -81,13 +90,16 @@ public class OrderService {
         return OrderItemResponse.fromEntity(itemRepository.save(item));
     }
 
+    @Transactional(readOnly = true)
     public List<OrderItemResponse> listItems(Long orderId) {
-        repository.findById(orderId)
-            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
-
         return itemRepository.findByOrderId(orderId)
             .stream()
             .map(OrderItemResponse::fromEntity)
             .toList();
+    }
+
+    private Order find(Long id) {
+        return repository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
     }
 }
