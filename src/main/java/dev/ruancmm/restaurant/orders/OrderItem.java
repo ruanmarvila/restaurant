@@ -1,10 +1,10 @@
 package dev.ruancmm.restaurant.orders;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 
-import dev.ruancmm.restaurant.core.exception.ConflictException;
-import dev.ruancmm.restaurant.products.Product;
+import dev.ruancmm.restaurant.core.ConflictException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -29,9 +29,8 @@ public class OrderItem {
     @JoinColumn(name = "order_id")
     private Order order;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "product_id")
-    private Product product;
+    @Column(name = "product_id", nullable = false)
+    private Long productId;
 
     @Column(nullable = false)
     private Integer quantity;
@@ -57,14 +56,14 @@ public class OrderItem {
 
     public OrderItem(
         Order order, 
-        Product product, 
+        Long productId, 
         Integer quantity, 
         BigDecimal unitPrice, 
         String observation, 
         OrderItemStatus status
     ) {
         this.order = order;
-        this.product = product;
+        this.productId = productId;
         setQuantity(quantity);
         setUnitPrice(unitPrice);
         this.observation = observation;
@@ -85,6 +84,17 @@ public class OrderItem {
         }
     }
 
+    public boolean isDelayed(Integer expectedMinutes, Instant now) {
+        if (expectedMinutes == null || expectedMinutes < 0) {
+            return false;
+        }
+        return minutesInPreparation(now) > expectedMinutes;
+    }
+
+    long minutesInPreparation(Instant now) {
+        return Duration.between(preparationStartedAt, now).toMinutes();
+    }
+
     public Long getId() {
         return id;
     }
@@ -97,12 +107,12 @@ public class OrderItem {
         this.order = order;
     }
 
-    public Product getProduct() {
-        return product;
+    public Long getProductId() {
+        return productId;
     }
 
-    public void setProduct(Product product) {
-        this.product = product;
+    public void setProductId(Long productId) {
+        this.productId = productId;
     }
 
     public Integer getQuantity() {

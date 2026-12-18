@@ -2,6 +2,8 @@ package dev.ruancmm.restaurant.orders;
 
 import java.time.Instant;
 
+import dev.ruancmm.restaurant.tables.TableSummary;
+
 public record OrderResponse(
     Long id,
     Long tableId,
@@ -12,11 +14,11 @@ public record OrderResponse(
     String observation
 ) {
 
-    public static OrderResponse fromEntity(Order order) {
+    public static OrderResponse fromEntity(Order order, TableSummary table) {
         return new OrderResponse(
             order.getId(),
-            order.getRestaurantTable().getId(),
-            order.getRestaurantTable().getNumber(),
+            order.getTableId(),
+            table.number(),
             order.getOpenedAt(),
             order.getClosedAt(),
             order.getStatus(),

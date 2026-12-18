@@ -1,93 +1,112 @@
 package dev.ruancmm.restaurant.orders;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import dev.ruancmm.restaurant.core.exception.ConflictException;
-import dev.ruancmm.restaurant.core.exception.ResourceNotFoundException;
-import dev.ruancmm.restaurant.products.Product;
-import dev.ruancmm.restaurant.products.ProductRepository;
-import dev.ruancmm.restaurant.tables.RestaurantTable;
-import dev.ruancmm.restaurant.tables.RestaurantTableRepository;
-import dev.ruancmm.restaurant.tables.TableStatus;
+import dev.ruancmm.restaurant.core.ConflictException;
+import dev.ruancmm.restaurant.core.ResourceNotFoundException;
+import dev.ruancmm.restaurant.products.ProductApi;
+import dev.ruancmm.restaurant.products.ProductSummary;
+import dev.ruancmm.restaurant.tables.TableApi;
+import dev.ruancmm.restaurant.tables.TableSummary;
 
 @Service
 public class OrderService {
 
     private final OrderRepository repository;
-    private final RestaurantTableRepository tableRepository;
-    private final ProductRepository productRepository;
     private final OrderItemRepository itemRepository;
+    private final TableApi tableApi;
+    private final ProductApi productApi;
 
     public OrderService(
         OrderRepository repository, 
-        RestaurantTableRepository tableRepository, 
-        ProductRepository productRepository, 
-        OrderItemRepository itemRepository
+        OrderItemRepository itemRepository,
+        TableApi tableApi,
+        ProductApi productApi
     ) {
         this.repository = repository;
-        this.tableRepository = tableRepository;
-        this.productRepository = productRepository;
         this.itemRepository = itemRepository;
+        this.tableApi = tableApi;
+        this.productApi = productApi;
     }
 
+    @Transactional
     public OrderResponse open(OrderRequest request) {
-        RestaurantTable table = tableRepository.findById(request.tableId())
-            .orElseThrow(() -> new ResourceNotFoundException("Restaurant table not found"));
+        TableSummary table = tableApi.getById(request.tableId());
 
-        if (table.getStatus() != TableStatus.FREE) {
-            throw new ConflictException("Table is not free");
-        }
+        Order order = new Order(table.id(), OrderStatus.OPEN, request.description());
+        tableApi.occupy(table.id());
 
-        Order order = new Order(table, OrderStatus.OPEN, request.description());
-
-        table.setStatus(TableStatus.OCCUPIED);
-        tableRepository.save(table);
-
-        return OrderResponse.fromEntity(repository.save(order));
+        return OrderResponse.fromEntity(repository.save(order), table);
     }
 
+    @SuppressWarnings("null")
+    @Transactional(readOnly = true)
     public Page<OrderResponse> list(Pageable pageable) {
-        return repository.findAll(pageable).map(OrderResponse::fromEntity);
+        Page<Order> page = repository.findAll(pageable);
+
+        Set<Long> itemIds = page.getContent().stream()
+            .map(Order::getTableId)
+            .collect(Collectors.toSet());
+        
+        Map<Long, TableSummary> tables = tableApi.findAllByIds(itemIds);
+
+        return page.map(order -> OrderResponse.fromEntity(order, tables.get(order.getTableId())));
     }
 
+    @Transactional(readOnly = true)
     public OrderResponse getById(Long id) {
-        return OrderResponse.fromEntity(repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Order not found")));
+        Order order = find(id);
+        TableSummary table = tableApi.getById(order.getTableId());
+        return OrderResponse.fromEntity(order, table);
     }
 
+    @Transactional
     public OrderItemResponse addItem(Long orderId, OrderItemRequest request) {
-        Order order = repository.findById(orderId)
-            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+        Order order = find(orderId);
 
         if (order.getStatus() != OrderStatus.OPEN) {
             throw new ConflictException("Order is not open");
         }
 
-        Product product = productRepository.findById(request.productId())
-            .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+        ProductSummary product = productApi.getById(request.productId());
 
-        if (!product.getAvailable()) {
+        if (!product.available()) {
             throw new ConflictException("Product is not available");
         }
 
         OrderItem item = new OrderItem(
-            order, product, request.quantity(), product.getPrice(), 
+            order, product.id(), request.quantity(), product.price(), 
             request.observation(), OrderItemStatus.PENDING);
 
-        return OrderItemResponse.fromEntity(itemRepository.save(item));
+        return OrderItemResponse.fromEntity(itemRepository.save(item), product);
     }
 
+    @SuppressWarnings("null")
+    @Transactional(readOnly = true)
     public List<OrderItemResponse> listItems(Long orderId) {
-        repository.findById(orderId)
-            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+        List<OrderItem> items = itemRepository.findByOrderId(orderId);
 
-        return itemRepository.findByOrderId(orderId)
-            .stream()
-            .map(OrderItemResponse::fromEntity)
+        Set<Long> productIds = items.stream()
+            .map(OrderItem::getProductId)
+            .collect(Collectors.toSet());
+
+        Map<Long, ProductSummary> products = productApi.findAllByIds(productIds);
+
+        return items.stream()
+            .map(item -> OrderItemResponse.fromEntity(item, products.get(item.getProductId())))
             .toList();
+    }
+
+    private Order find(Long id) {
+        return repository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
     }
 }

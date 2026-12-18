@@ -1,5 +1,6 @@
 package dev.ruancmm.restaurant.orders;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,15 +14,15 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
     List<OrderItem> findByOrderIdAndStatusNot(Long orderId, OrderItemStatus status);
 
+    boolean existsByOrderIdAndStatusIn(Long orderId, Collection<OrderItemStatus> status);
+
     @Query(
         """
         SELECT i
         FROM OrderItem i
-        JOIN FETCH i.product
-        JOIN FETCH i.order o
-        JOIN FETCH o.restaurantTable
-        WHERE i.status = :status
+        JOIN FETCH i.order
+        WHERE i.status = :status AND i.preparationStartedAt IS NOT NULL
         ORDER BY i.id
         """)
-    List<OrderItem> findItemWithOrderAndProduct(OrderItemStatus status);
+    List<OrderItem> findItemWithOrder(OrderItemStatus status);
 }

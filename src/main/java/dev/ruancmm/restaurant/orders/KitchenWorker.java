@@ -1,62 +1,60 @@
 package dev.ruancmm.restaurant.orders;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
-public class KitchenWorker {
+import dev.ruancmm.restaurant.products.ProductApi;
+import dev.ruancmm.restaurant.products.ProductSummary;
+import dev.ruancmm.restaurant.tables.TableApi;
+import dev.ruancmm.restaurant.tables.TableSummary;
+
+@Component
+class KitchenWorker {
+
+    private static final Logger log = LoggerFactory.getLogger(KitchenWorker.class);
 
     private final OrderItemRepository itemRepository;
-    private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
+    private final TableApi tableApi;
+    private final ProductApi productApi;
 
-    public KitchenWorker(OrderItemRepository itemRepository) {
+    KitchenWorker(OrderItemRepository itemRepository, TableApi tableApi, ProductApi productApi) {
         this.itemRepository = itemRepository;
+        this.tableApi = tableApi;
+        this.productApi = productApi;
     }
 
-    @Scheduled(fixedRate = 60000)
+    @SuppressWarnings("null")
+    @Scheduled(fixedRate = 60_000)
     public void verifyDelayedItems() {
-        List<OrderItem> preparationItems = itemRepository.findItemWithOrderAndProduct(OrderItemStatus.IN_PREPARATION);
+        List<OrderItem> items = itemRepository.findItemWithOrder(OrderItemStatus.IN_PREPARATION);
+        if (items.isEmpty()) {
+            return;
+        }
 
-        for (OrderItem item : preparationItems) {
-            executorService.submit(() -> verifyItem(item));
+        Map<Long, TableSummary> tables = tableApi.findAllByIds(
+                items.stream().map(i -> i.getOrder().getTableId()).collect(Collectors.toSet()));
+        Map<Long, ProductSummary> products = productApi.findAllByIds(
+                items.stream().map(OrderItem::getProductId).collect(Collectors.toSet()));
+
+        Instant now = Instant.now();
+        for (OrderItem item : items) {
+            ProductSummary product = products.get(item.getProductId());
+            if (item.isDelayed(product.preparationTimeMinutes(), now)) {
+                warn(item, tables.get(item.getOrder().getTableId()), product, now);
+            }
         }
     }
 
-    private void verifyItem(OrderItem item) {
-        if (item.getPreparationStartedAt() == null) {
-            return;
-        }
-
-        Integer preparationTime = item.getProduct().getPreparationTimeMinutes();
-        if (preparationTime == null || preparationTime <= 0) {
-            return;
-        }
-
-        long minutes = Duration.between(item.getPreparationStartedAt(), Instant.now()).toMinutes();
-
-        if (minutes > preparationTime) {
-            System.out.println(
-                """
-                [KITCHEN WARNING]
-                Delayed item:
-                Order: %d
-                Table: %d
-                Product: %s
-                Expect time: %d minutes
-                Time in preparation: %d minutes
-                """.formatted(
-                    item.getOrder().getId(),
-                    item.getOrder().getRestaurantTable().getNumber(),
-                    item.getProduct().getName(),
-                    preparationTime,
-                    minutes
-                )
-            );
-        }
+    private void warn(OrderItem item, TableSummary table, ProductSummary product, Instant now) {
+        log.warn("[KITCHEN] Delayed item: order={}, table={}, product={}, expected={} min, elapsed={} min",
+                item.getOrder().getId(), table.number(), product.name(),
+                product.preparationTimeMinutes(), item.minutesInPreparation(now));
     }
 }

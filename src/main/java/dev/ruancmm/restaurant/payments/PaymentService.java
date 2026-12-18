@@ -1,13 +1,16 @@
 package dev.ruancmm.restaurant.payments;
 
+import java.time.Instant;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.ruancmm.restaurant.core.exception.ResourceNotFoundException;
+import dev.ruancmm.restaurant.core.ResourceNotFoundException;
+import dev.ruancmm.restaurant.orders.BillClosing;
+import dev.ruancmm.restaurant.orders.BillClosingRepository;
 import dev.ruancmm.restaurant.orders.Order;
-import dev.ruancmm.restaurant.orders.OrderStatus;
-import dev.ruancmm.restaurant.tables.RestaurantTable;
-import dev.ruancmm.restaurant.tables.TableStatus;
+import dev.ruancmm.restaurant.tables.TableApi;
+import dev.ruancmm.restaurant.tables.TableSummary;
 
 @Service
 public class PaymentService {
@@ -15,15 +18,18 @@ public class PaymentService {
     private final PaymentClient client;
     private final BillClosingRepository billRepository;
     private final PaymentRepository repository;
+    private final TableApi tableApi;
 
     public PaymentService(
         PaymentClient client, 
         BillClosingRepository billRepository, 
-        PaymentRepository repository
+        PaymentRepository repository,
+        TableApi tableApi
     ) {
         this.client = client;
         this.billRepository = billRepository;
         this.repository = repository;
+        this.tableApi = tableApi;
     }
 
     @Transactional
@@ -42,10 +48,10 @@ public class PaymentService {
         if ("APPROVED".equals(response.status())) {
 
             Order order = closing.getOrder();
-            order.setStatus(OrderStatus.CLOSED);
+            order.close(Instant.now());
 
-            RestaurantTable table = order.getRestaurantTable();
-            table.setStatus(TableStatus.FREE);
+            TableSummary table = tableApi.getById(order.getTableId());
+            tableApi.release(table.id());
 
             Payment payment = new Payment(
                 order,
