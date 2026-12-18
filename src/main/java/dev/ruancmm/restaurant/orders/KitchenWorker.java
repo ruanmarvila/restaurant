@@ -38,7 +38,7 @@ class KitchenWorker {
             return;
         }
 
-        Map<Long, TableSummary> tables = tableApi.findAllByids(
+        Map<Long, TableSummary> tables = tableApi.findAllByIds(
                 items.stream().map(i -> i.getOrder().getTableId()).collect(Collectors.toSet()));
         Map<Long, ProductSummary> products = productApi.findAllByIds(
                 items.stream().map(OrderItem::getProductId).collect(Collectors.toSet()));

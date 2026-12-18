@@ -56,7 +56,7 @@ public class OrderService {
             .map(Order::getTableId)
             .collect(Collectors.toSet());
         
-        Map<Long, TableSummary> tables = tableApi.findAllByids(itemIds);
+        Map<Long, TableSummary> tables = tableApi.findAllByIds(itemIds);
 
         return page.map(order -> OrderResponse.fromEntity(order, tables.get(order.getTableId())));
     }

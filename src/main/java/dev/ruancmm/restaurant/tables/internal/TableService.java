@@ -33,7 +33,7 @@ class TableService implements TableApi {
     @SuppressWarnings("null")
     @Override
     @Transactional(readOnly = true)
-    public Map<Long, TableSummary> findAllByids(Collection<Long> ids) {
+    public Map<Long, TableSummary> findAllByIds(Collection<Long> ids) {
         return repository.findAllById(ids)
             .stream()
             .map(RestaurantTable::toSummary)

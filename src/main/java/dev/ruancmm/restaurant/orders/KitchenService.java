@@ -58,7 +58,7 @@ public class KitchenService {
         Set<Long> tableIds = items.stream()
             .map(item -> item.getOrder().getTableId())
             .collect(Collectors.toSet());
-        Map<Long, TableSummary> tables = tableApi.findAllByids(tableIds);
+        Map<Long, TableSummary> tables = tableApi.findAllByIds(tableIds);
 
         Set<Long> productIds = items.stream()
             .map(OrderItem::getProductId)
