@@ -62,7 +62,7 @@ class Product {
         setName(name);
         this.description = description;
         setPrice(price);
-        setAvailable(available);;
+        setAvailable(available);
         setPreparationTimeMinutes(preparationTimeMinutes);
     }
 
@@ -109,8 +109,11 @@ class Product {
     }
 
     void setName(String name) {
-        if (name == null) {
-            throw new IllegalArgumentException("name not must be null");
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name not must be blank");
+        }
+        if (name.length() > 150) {
+            throw new IllegalArgumentException("name not must be greater then 150");
         }
         this.name = name;
     }

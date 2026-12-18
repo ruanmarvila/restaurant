@@ -29,7 +29,7 @@ class ProductCategory {
     }
 
     private String validateName(String name) {
-        if (name == null || name.length() == 0) {
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name not must be blank");
         }
         if (name.length() > 100) {
