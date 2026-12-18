@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.products;
+package dev.ruancmm.restaurant.products.internal;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

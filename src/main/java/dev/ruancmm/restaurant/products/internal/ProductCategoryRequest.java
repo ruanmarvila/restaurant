@@ -1,10 +1,10 @@
-package dev.ruancmm.restaurant.products;
+package dev.ruancmm.restaurant.products.internal;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-public record ProductCategoryRequest(
+record ProductCategoryRequest(
     @NotBlank
     @Size(max = 100)
     String name,

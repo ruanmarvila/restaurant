@@ -1,12 +1,12 @@
-package dev.ruancmm.restaurant.products;
+package dev.ruancmm.restaurant.products.internal;
 
-public record ProductCategoryResponse(
+record ProductCategoryResponse(
     Long id,
     String name,
     Boolean active
 ) {
 
-    public static ProductCategoryResponse fromEntity(ProductCategory category) {
+    static ProductCategoryResponse fromEntity(ProductCategory category) {
         return new ProductCategoryResponse(
             category.getId(),
             category.getName(), 

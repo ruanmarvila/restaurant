@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.products;
+package dev.ruancmm.restaurant.products.internal;
 
 import java.util.List;
 
@@ -15,7 +15,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping(value = "/products/categories", produces = MediaType.APPLICATION_JSON_VALUE)
-public class ProductCategoryController {
+class ProductCategoryController {
 
     private final ProductCategoryService service;
 

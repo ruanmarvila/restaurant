@@ -44,7 +44,7 @@ public class Order {
     }
 
     public void close(Instant now) {
-        this.status = OrderStatus.CANCELED;
+        this.status = OrderStatus.CLOSED;
         this.closedAt = now;
     }
 

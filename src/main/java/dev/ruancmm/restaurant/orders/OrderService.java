@@ -12,8 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import dev.ruancmm.restaurant.core.ConflictException;
 import dev.ruancmm.restaurant.core.ResourceNotFoundException;
-import dev.ruancmm.restaurant.products.Product;
-import dev.ruancmm.restaurant.products.ProductRepository;
+import dev.ruancmm.restaurant.products.ProductApi;
+import dev.ruancmm.restaurant.products.ProductSummary;
 import dev.ruancmm.restaurant.tables.TableApi;
 import dev.ruancmm.restaurant.tables.TableSummary;
 
@@ -21,20 +21,20 @@ import dev.ruancmm.restaurant.tables.TableSummary;
 public class OrderService {
 
     private final OrderRepository repository;
-    private final ProductRepository productRepository;
     private final OrderItemRepository itemRepository;
     private final TableApi tableApi;
+    private final ProductApi productApi;
 
     public OrderService(
         OrderRepository repository, 
-        ProductRepository productRepository, 
         OrderItemRepository itemRepository,
-        TableApi tableApi
+        TableApi tableApi,
+        ProductApi productApi
     ) {
         this.repository = repository;
-        this.productRepository = productRepository;
         this.itemRepository = itemRepository;
         this.tableApi = tableApi;
+        this.productApi = productApi;
     }
 
     @Transactional
@@ -76,25 +76,32 @@ public class OrderService {
             throw new ConflictException("Order is not open");
         }
 
-        Product product = productRepository.findById(request.productId())
-            .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+        ProductSummary product = productApi.getById(request.productId());
 
-        if (!product.getAvailable()) {
+        if (!product.available()) {
             throw new ConflictException("Product is not available");
         }
 
         OrderItem item = new OrderItem(
-            order, product, request.quantity(), product.getPrice(), 
+            order, product.id(), request.quantity(), product.price(), 
             request.observation(), OrderItemStatus.PENDING);
 
-        return OrderItemResponse.fromEntity(itemRepository.save(item));
+        return OrderItemResponse.fromEntity(itemRepository.save(item), product);
     }
 
+    @SuppressWarnings("null")
     @Transactional(readOnly = true)
     public List<OrderItemResponse> listItems(Long orderId) {
-        return itemRepository.findByOrderId(orderId)
-            .stream()
-            .map(OrderItemResponse::fromEntity)
+        List<OrderItem> items = itemRepository.findByOrderId(orderId);
+
+        Set<Long> productIds = items.stream()
+            .map(OrderItem::getProductId)
+            .collect(Collectors.toSet());
+
+        Map<Long, ProductSummary> products = productApi.findAllByIds(productIds);
+
+        return items.stream()
+            .map(item -> OrderItemResponse.fromEntity(item, products.get(item.getProductId())))
             .toList();
     }
 

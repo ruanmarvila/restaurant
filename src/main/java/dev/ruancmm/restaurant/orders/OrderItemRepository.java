@@ -20,10 +20,9 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
         """
         SELECT i
         FROM OrderItem i
-        JOIN FETCH i.product
         JOIN FETCH i.order
-        WHERE i.status = :status
+        WHERE i.status = :status AND i.preparationStartedAt IS NOT NULL
         ORDER BY i.id
         """)
-    List<OrderItem> findItemWithOrderAndProduct(OrderItemStatus status);
+    List<OrderItem> findItemWithOrder(OrderItemStatus status);
 }

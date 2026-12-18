@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.products;
+package dev.ruancmm.restaurant.products.internal;
 
 import java.math.BigDecimal;
 

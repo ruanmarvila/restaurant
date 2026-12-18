@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import dev.ruancmm.restaurant.core.ResourceNotFoundException;
+import dev.ruancmm.restaurant.products.ProductApi;
+import dev.ruancmm.restaurant.products.ProductSummary;
 import dev.ruancmm.restaurant.tables.TableApi;
 import dev.ruancmm.restaurant.tables.TableSummary;
 
@@ -18,10 +20,12 @@ public class KitchenService {
 
     private final OrderItemRepository itemRepository;
     private final TableApi tableApi;
+    private final ProductApi productApi;
 
-    public KitchenService(OrderItemRepository itemRepository, TableApi tableApi) {
+    public KitchenService(OrderItemRepository itemRepository, TableApi tableApi, ProductApi productApi) {
         this.itemRepository = itemRepository;
         this.tableApi = tableApi;
+        this.productApi = productApi;
     }
 
     @Transactional(readOnly = true)
@@ -44,17 +48,26 @@ public class KitchenService {
         item.changeStatus(next, Instant.now());
 
         TableSummary table = tableApi.getById(item.getOrder().getTableId());
+        ProductSummary product = productApi.getById(item.getProductId());
 
-        return KitchenItemResponse.fromEntity(item, table);
+        return KitchenItemResponse.fromEntity(item, table, product);
     }
 
+    @SuppressWarnings("null")
     private List<KitchenItemResponse> toResponse(List<OrderItem> items) {
         Set<Long> tableIds = items.stream()
             .map(item -> item.getOrder().getTableId())
             .collect(Collectors.toSet());
         Map<Long, TableSummary> tables = tableApi.findAllByids(tableIds);
+
+        Set<Long> productIds = items.stream()
+            .map(OrderItem::getProductId)
+            .collect(Collectors.toSet());
+        Map<Long, ProductSummary> products = productApi.findAllByIds(productIds);
+
         return items.stream()
-            .map(item -> KitchenItemResponse.fromEntity(item, tables.get(item.getOrder().getTableId())))
+            .map(item -> KitchenItemResponse.fromEntity(
+                item, tables.get(item.getOrder().getTableId()), products.get(item.getProductId())))
             .toList();
     }
 

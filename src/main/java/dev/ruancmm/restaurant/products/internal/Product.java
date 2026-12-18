@@ -1,8 +1,9 @@
-package dev.ruancmm.restaurant.products;
+package dev.ruancmm.restaurant.products.internal;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 
+import dev.ruancmm.restaurant.products.ProductSummary;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -17,14 +18,14 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "products")
-public class Product {
+class Product {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id")
+    @JoinColumn(name = "category_id", nullable = false)
     private ProductCategory category;
 
     @Column(nullable = false, length = 150)
@@ -32,11 +33,11 @@ public class Product {
 
     private String description;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
     @Column(nullable = false)
-    private Boolean available = true;
+    private Boolean available;
 
     @Column(name = "preparation_time_minutes")
     private Integer preparationTimeMinutes;
@@ -47,9 +48,9 @@ public class Product {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
-    public Product() {}
+    protected Product() {}
 
-    public Product(
+    Product(
         ProductCategory category,
         String name,
         String description,
@@ -58,14 +59,14 @@ public class Product {
         Integer preparationTimeMinutes
     ) {
         this.category = category;
-        this.name = name;
+        setName(name);
         this.description = description;
-        this.price = price;
-        this.available = available;
-        this.preparationTimeMinutes = preparationTimeMinutes;
+        setPrice(price);
+        setAvailable(available);;
+        setPreparationTimeMinutes(preparationTimeMinutes);
     }
 
-    public void update(
+    void update(
         ProductCategory category,
         String name,
         String description,
@@ -81,6 +82,10 @@ public class Product {
         setPreparationTimeMinutes(preparationTimeMinutes);
     }
 
+    ProductSummary toSummary() {
+        return new ProductSummary(id, name, price, available, preparationTimeMinutes);
+    }
+
     @PrePersist
     public void prePersist() {
         createdAt = Instant.now();
@@ -91,80 +96,64 @@ public class Product {
         updatedAt = Instant.now();
     }
 
-    public Long getId() {
+    Long getId() {
         return id;
     }
 
-    public ProductCategory getCategory() {
+    ProductCategory getCategory() {
         return category;
     }
 
-    public void setCategory(ProductCategory category) {
-        this.category = category;
-    }
-
-    public String getName() {
+    String getName() {
         return name;
     }
 
-    public void setName(String name) {
+    void setName(String name) {
         if (name == null) {
             throw new IllegalArgumentException("name not must be null");
         }
         this.name = name;
     }
 
-    public String getDescription() {
+    String getDescription() {
         return description;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public BigDecimal getPrice() {
+    BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(BigDecimal price) {
+    void setPrice(BigDecimal price) {
         if (price == null || price.signum() < 0) {
-            throw new IllegalArgumentException("price not must be negative");
+            throw new IllegalArgumentException("Price not must be negative");
         }
         this.price = price;
     }
 
-    public Boolean getAvailable() {
+    Boolean getAvailable() {
         return available;
     }
 
-    public void setAvailable(Boolean available) {
+    void setAvailable(Boolean available) {
         this.available = available != null ? available : true;
     }
 
-    public Integer getPreparationTimeMinutes() {
+    Integer getPreparationTimeMinutes() {
         return preparationTimeMinutes;
     }
 
-    public void setPreparationTimeMinutes(Integer preparationTimeMinutes) {
+    void setPreparationTimeMinutes(Integer preparationTimeMinutes) {
         if (preparationTimeMinutes != null && preparationTimeMinutes < 0) {
             throw new IllegalArgumentException("preparationTimeMinutes not must be negative");
         }
         this.preparationTimeMinutes = preparationTimeMinutes;
     }
 
-    public Instant getCreatedAt() {
+    Instant getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Instant createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Instant getUpdatedAt() {
+    Instant getUpdatedAt() {
         return updatedAt;
-    }
-
-    public void setUpdatedAt(Instant updatedAt) {
-        this.updatedAt = updatedAt;
     }
 }

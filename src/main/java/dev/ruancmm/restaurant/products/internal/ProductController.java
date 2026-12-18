@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.products;
+package dev.ruancmm.restaurant.products.internal;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
@@ -41,7 +41,7 @@ public class ProductController {
     @GetMapping("/{id}")
     @ResponseStatus(code = HttpStatus.OK)
     public ProductResponse get(@PathVariable Long id) {
-        return service.getById(id);
+        return service.findById(id);
     }
 
     @PutMapping("/{id}")

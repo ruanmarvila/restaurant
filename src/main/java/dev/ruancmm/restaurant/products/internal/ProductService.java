@@ -1,4 +1,9 @@
-package dev.ruancmm.restaurant.products;
+package dev.ruancmm.restaurant.products.internal;
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -7,10 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import dev.ruancmm.restaurant.core.ConflictException;
 import dev.ruancmm.restaurant.core.ResourceNotFoundException;
+import dev.ruancmm.restaurant.products.ProductApi;
+import dev.ruancmm.restaurant.products.ProductSummary;
 
 
 @Service 
-public class ProductService {
+class ProductService implements ProductApi {
 
     private final ProductRepository repository;
     private final ProductCategoryRepository categoryRepository;
@@ -20,7 +27,23 @@ public class ProductService {
         this.categoryRepository = categoryRepository;
     }
 
-    public ProductResponse register(ProductRequest request) {
+    @Override
+    @Transactional(readOnly = true)
+    public ProductSummary getById(Long id) {
+        return find(id).toSummary();
+    }
+
+    @SuppressWarnings("null")
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, ProductSummary> findAllByIds(Collection<Long> ids) {
+        return repository.findAllById(ids).stream()
+            .map(Product::toSummary)
+            .collect(Collectors.toMap(ProductSummary::id, Function.identity()));
+    }
+
+    @Transactional
+    ProductResponse register(ProductRequest request) {
         ProductCategory category = categoryRepository.findById(request.categoryId())
             .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
 
@@ -28,19 +51,19 @@ public class ProductService {
         return ProductResponse.fromEntity(repository.save(product));
     }
 
-    public Page<ProductResponse> list(Pageable pageable) {
+    @Transactional(readOnly = true)
+    Page<ProductResponse> list(Pageable pageable) {
         return repository.findAll(pageable).map(ProductResponse::fromEntity);
     }
 
-    public ProductResponse getById(Long id) {
-        return ProductResponse.fromEntity(repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Product not found")));
+    @Transactional(readOnly = true)
+    ProductResponse findById(Long id) {
+        return ProductResponse.fromEntity(find(id));
     }
 
     @Transactional
-    public ProductResponse update(Long id, ProductRequest request) {
-        Product product = repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+    ProductResponse update(Long id, ProductRequest request) {
+        Product product = find(id);
         ProductCategory category = categoryRepository.findById(request.categoryId())
             .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
 
@@ -53,7 +76,13 @@ public class ProductService {
         return ProductResponse.fromEntity(product);
     }
 
-    public void delete(Long id) {
+    @Transactional
+    void delete(Long id) {
         repository.deleteById(id);
+    }
+
+    private Product find(Long id) {
+        return repository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
     }
 }
