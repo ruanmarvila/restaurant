@@ -1,10 +1,10 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import java.time.Instant;
 
 import dev.ruancmm.restaurant.tables.TableSummary;
 
-public record OrderResponse(
+record OrderResponse(
     Long id,
     Long tableId,
     Integer tableNumber,
@@ -13,8 +13,7 @@ public record OrderResponse(
     OrderStatus status,
     String observation
 ) {
-
-    public static OrderResponse fromEntity(Order order, TableSummary table) {
+    static OrderResponse fromEntity(Order order, TableSummary table) {
         return new OrderResponse(
             order.getId(),
             order.getTableId(),

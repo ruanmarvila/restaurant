@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -9,18 +9,19 @@ import org.springframework.transaction.annotation.Transactional;
 
 import dev.ruancmm.restaurant.core.ConflictException;
 import dev.ruancmm.restaurant.core.ResourceNotFoundException;
+import dev.ruancmm.restaurant.orders.BillSummary;
 import dev.ruancmm.restaurant.tables.TableApi;
 import dev.ruancmm.restaurant.tables.TableSummary;
 
 @Service 
-public class BillClosingService {
+class BillClosingService {
 
     private final BillClosingRepository repository;
     private final OrderRepository orderRepository;
     private final OrderItemRepository itemRepository;
     private final TableApi tableApi;
     
-    public BillClosingService(
+    BillClosingService(
         BillClosingRepository repository, 
         OrderRepository orderRepository,
         OrderItemRepository itemRepository,
@@ -32,10 +33,19 @@ public class BillClosingService {
         this.tableApi = tableApi;
     }
 
+    @Transactional(readOnly = true)
+    BillSummary getPayable(Long orderId) {
+        Order order = findOrder(orderId);
+        order.requirePayable();
+
+        BillClosing bill = repository.findByOrderId(orderId)
+            .orElseThrow(() -> new IllegalStateException("Closed order without bill: " + orderId));
+        return new BillSummary(orderId, bill.getTotal());
+    }
+
     @Transactional
-    public BillClosingResponse closeBill(Long orderId, BillClosingRequest request) {
-        Order order = orderRepository.findById(orderId)
-            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+    BillClosingResponse closeBill(Long orderId, BillClosingRequest request) {
+        Order order = findOrder(orderId);
         
         order.close(Instant.now());
 
@@ -71,11 +81,15 @@ public class BillClosingService {
     }
 
     @Transactional(readOnly = true)
-    public BillClosingResponse getByOrderId(Long orderId) {
+    BillClosingResponse getByOrderId(Long orderId) {
         BillClosing bill = repository.findByOrderId(orderId)
             .orElseThrow(() -> new ResourceNotFoundException("Bill not found"));
         TableSummary table = tableApi.getById(bill.getOrder().getTableId());
         return BillClosingResponse.fromEntity(bill, table);
     }
 
+    private Order findOrder(Long orderId) {
+        return orderRepository.findById(orderId)
+            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+    }
 }

@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import java.util.List;
 
@@ -14,40 +14,39 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import dev.ruancmm.restaurant.payments.PaymentService;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping(value = "/orders", produces = MediaType.APPLICATION_JSON_VALUE)
-public class OrderController {
+class OrderController {
 
     private final OrderService service;
 
-    public OrderController(OrderService service, PaymentService paymentService) {
+    OrderController(OrderService service) {
         this.service = service;
     }
 
     @PostMapping
     @ResponseStatus(code = HttpStatus.CREATED)
-    public OrderResponse open(@RequestBody @Valid OrderRequest request) {
+    OrderResponse open(@RequestBody @Valid OrderRequest request) {
         return service.open(request);
     }
 
     @GetMapping
     @ResponseStatus(code = HttpStatus.OK)
-    public PagedModel<OrderResponse> list(Pageable pageable) {
+    PagedModel<OrderResponse> list(Pageable pageable) {
         return new PagedModel<>(service.list(pageable));
     }
 
     @GetMapping("/{id}")
     @ResponseStatus(code = HttpStatus.OK)
-    public OrderResponse get(@PathVariable Long id) {
+    OrderResponse get(@PathVariable Long id) {
         return service.getById(id);
     }
 
     @PostMapping("/{orderId}/items")
     @ResponseStatus(code = HttpStatus.CREATED)
-    public OrderItemResponse addItem(
+    OrderItemResponse addItem(
         @PathVariable Long orderId, 
         @RequestBody @Valid OrderItemRequest request
     ) {
@@ -55,7 +54,7 @@ public class OrderController {
     }
 
     @GetMapping("/{orderId}/items")
-    public List<OrderItemResponse> listItems(@PathVariable Long orderId) {
+    List<OrderItemResponse> listItems(@PathVariable Long orderId) {
         return service.listItems(orderId);
     }
 }

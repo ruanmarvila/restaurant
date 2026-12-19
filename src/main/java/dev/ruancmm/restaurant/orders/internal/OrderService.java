@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import java.util.List;
 import java.util.Map;
@@ -18,7 +18,7 @@ import dev.ruancmm.restaurant.tables.TableApi;
 import dev.ruancmm.restaurant.tables.TableSummary;
 
 @Service
-public class OrderService {
+class OrderService {
 
     private final OrderRepository repository;
     private final OrderItemRepository itemRepository;
@@ -38,7 +38,14 @@ public class OrderService {
     }
 
     @Transactional
-    public OrderResponse open(OrderRequest request) {
+    void markPaid(Long orderId) {
+        Order order = find(orderId);
+        order.markPaid();
+        tableApi.release(order.getTableId());
+    }
+
+    @Transactional
+    OrderResponse open(OrderRequest request) {
         TableSummary table = tableApi.getById(request.tableId());
 
         Order order = new Order(table.id(), OrderStatus.OPEN, request.description());
@@ -49,7 +56,7 @@ public class OrderService {
 
     @SuppressWarnings("null")
     @Transactional(readOnly = true)
-    public Page<OrderResponse> list(Pageable pageable) {
+    Page<OrderResponse> list(Pageable pageable) {
         Page<Order> page = repository.findAll(pageable);
 
         Set<Long> itemIds = page.getContent().stream()
@@ -62,14 +69,14 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public OrderResponse getById(Long id) {
+    OrderResponse getById(Long id) {
         Order order = find(id);
         TableSummary table = tableApi.getById(order.getTableId());
         return OrderResponse.fromEntity(order, table);
     }
 
     @Transactional
-    public OrderItemResponse addItem(Long orderId, OrderItemRequest request) {
+    OrderItemResponse addItem(Long orderId, OrderItemRequest request) {
         Order order = find(orderId);
 
         if (order.getStatus() != OrderStatus.OPEN) {
@@ -91,7 +98,7 @@ public class OrderService {
 
     @SuppressWarnings("null")
     @Transactional(readOnly = true)
-    public List<OrderItemResponse> listItems(Long orderId) {
+    List<OrderItemResponse> listItems(Long orderId) {
         List<OrderItem> items = itemRepository.findByOrderId(orderId);
 
         Set<Long> productIds = items.stream()

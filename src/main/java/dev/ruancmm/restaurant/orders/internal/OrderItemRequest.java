@@ -1,9 +1,9 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-public record OrderItemRequest(
+record OrderItemRequest(
     @NotNull
     @Positive 
     Long productId,
@@ -12,5 +12,4 @@ public record OrderItemRequest(
     Integer quantity,
     
     String observation
-) {
-}
+) {}

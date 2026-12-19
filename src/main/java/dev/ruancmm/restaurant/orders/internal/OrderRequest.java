@@ -1,13 +1,12 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-public record OrderRequest(
+record OrderRequest(
     @NotNull
     @Positive
     Long tableId,
     
     String description
-) {
-}
+) {}

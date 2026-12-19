@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import java.time.Instant;
 import java.util.List;
@@ -32,7 +32,7 @@ class KitchenWorker {
 
     @SuppressWarnings("null")
     @Scheduled(fixedRate = 60_000)
-    public void verifyDelayedItems() {
+    void verifyDelayedItems() {
         List<OrderItem> items = itemRepository.findItemWithOrder(OrderItemStatus.IN_PREPARATION);
         if (items.isEmpty()) {
             return;

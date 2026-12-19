@@ -1,10 +1,10 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface BillClosingRepository extends JpaRepository<BillClosing, Long> {
+interface BillClosingRepository extends JpaRepository<BillClosing, Long> {
 
     boolean existsByOrderId(Long orderId);
 

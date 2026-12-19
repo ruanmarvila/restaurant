@@ -1,11 +1,11 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import java.math.BigDecimal;
 
 import dev.ruancmm.restaurant.products.ProductSummary;
 import dev.ruancmm.restaurant.tables.TableSummary;
 
-public record KitchenItemResponse(
+record KitchenItemResponse(
     Long itemId,
     Long orderId,
     Integer tableNumber,
@@ -15,8 +15,7 @@ public record KitchenItemResponse(
     BigDecimal unitPrice,
     OrderItemStatus status
 ) {
-
-    public static KitchenItemResponse fromEntity(OrderItem item, TableSummary table, ProductSummary product
+    static KitchenItemResponse fromEntity(OrderItem item, TableSummary table, ProductSummary product
     ) {
         return new KitchenItemResponse(
             item.getId(),

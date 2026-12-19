@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import java.time.Instant;
 import java.util.List;
@@ -16,32 +16,32 @@ import dev.ruancmm.restaurant.tables.TableApi;
 import dev.ruancmm.restaurant.tables.TableSummary;
 
 @Service
-public class KitchenService {
+class KitchenService {
 
     private final OrderItemRepository itemRepository;
     private final TableApi tableApi;
     private final ProductApi productApi;
 
-    public KitchenService(OrderItemRepository itemRepository, TableApi tableApi, ProductApi productApi) {
+    KitchenService(OrderItemRepository itemRepository, TableApi tableApi, ProductApi productApi) {
         this.itemRepository = itemRepository;
         this.tableApi = tableApi;
         this.productApi = productApi;
     }
 
     @Transactional(readOnly = true)
-    public List<KitchenItemResponse> listPendingItems() {
+    List<KitchenItemResponse> listPendingItems() {
         List<OrderItem> items = itemRepository.findByStatusOrderByIdAsc(OrderItemStatus.PENDING);
         return toResponse(items);
     }
 
     @Transactional(readOnly = true)
-    public List<KitchenItemResponse> listInPreparationItems() {
+    List<KitchenItemResponse> listInPreparationItems() {
         List<OrderItem> items = itemRepository.findByStatusOrderByIdAsc(OrderItemStatus.IN_PREPARATION);
         return toResponse(items);
     }
 
     @Transactional 
-    public KitchenItemResponse changeStatus(Long itemId, OrderItemStatus next) {
+    KitchenItemResponse changeStatus(Long itemId, OrderItemStatus next) {
         OrderItem item = itemRepository.findById(itemId)
             .orElseThrow(() -> new ResourceNotFoundException("Item not found"));
 
@@ -70,5 +70,4 @@ public class KitchenService {
                 item, tables.get(item.getOrder().getTableId()), products.get(item.getProductId())))
             .toList();
     }
-
 }

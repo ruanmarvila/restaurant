@@ -3,16 +3,13 @@ package dev.ruancmm.restaurant.payments;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-import dev.ruancmm.restaurant.orders.Order;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -24,8 +21,8 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    private Order order;
+    @Column(name = "order_id", nullable = false)
+    private Long orderId;
 
     @Column(nullable = false)
     private BigDecimal amount;
@@ -48,13 +45,13 @@ public class Payment {
     public Payment() {}
 
     public Payment(
-        Order order,
+        Long orderId,
         PaymentMethod paymentMethod,
         PaymentStatus status,
         BigDecimal amount,
         Instant paidAt
     ) {
-        this.order = order;
+        this.orderId = orderId;
         this.paymentMethod = paymentMethod;
         this.status = status;
         this.amount = amount;
@@ -70,12 +67,8 @@ public class Payment {
         return id;
     }
 
-    public Order getOrder() {
-        return order;
-    }
-
-    public void setOrder(Order order) {
-        this.order = order;
+    public Long getOrderId() {
+        return orderId;
     }
 
     public BigDecimal getAmount() {

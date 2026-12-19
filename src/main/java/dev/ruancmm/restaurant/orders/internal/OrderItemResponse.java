@@ -1,10 +1,10 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import java.math.BigDecimal;
 
 import dev.ruancmm.restaurant.products.ProductSummary;
 
-public record OrderItemResponse(
+record OrderItemResponse(
     Long id,
     Long orderId,
     Long productId,
@@ -15,8 +15,7 @@ public record OrderItemResponse(
     String observation,
     OrderItemStatus status
 ) {
-
-    public static OrderItemResponse fromEntity(OrderItem item, ProductSummary product) {
+    static OrderItemResponse fromEntity(OrderItem item, ProductSummary product) {
         BigDecimal total = item.getUnitPrice()
             .multiply(BigDecimal.valueOf(item.getQuantity()));
 

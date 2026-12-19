@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -16,34 +16,34 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "bill_closings")
-public class BillClosing {
+class BillClosing {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_id")
+    @JoinColumn(name = "order_id", nullable = false)
     private Order order;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;
 
-    @Column(name = "service_fee", nullable = false)
+    @Column(name = "service_fee", nullable = false, precision = 10, scale = 2)
     private BigDecimal serviceFee;
 
     @Column(nullable = false)
     private BigDecimal discount;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal total;
 
     @Column(name = "closed_at", nullable = false, updatable = false)
     private Instant closedAt;
 
-    public BillClosing() {}
+    protected BillClosing() {}
 
-    public BillClosing(
+    BillClosing(
         Order order, 
         BigDecimal subtotal, 
         BigDecimal serviceFee, 
@@ -58,71 +58,43 @@ public class BillClosing {
     }
 
     @PrePersist 
-    public void prePersist() {
+    void prePersist() {
         closedAt = Instant.now();
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public Order getOrder() {
-        return order;
-    }
-
-    public void setOrder(Order order) {
-        this.order = order;
-    }
-
-    public BigDecimal getSubtotal() {
-        return subtotal;
-    }
-
-    public void setSubtotal(BigDecimal subtotal) {
+    void setSubtotal(BigDecimal subtotal) {
         if (subtotal == null || subtotal.signum() < 0) {
-            throw new IllegalArgumentException("Subtotal not be must negative");
+            throw new IllegalArgumentException("subtotal must be zero or greater");
         }
         this.subtotal = subtotal;
     }
 
-    public BigDecimal getServiceFee() {
-        return serviceFee;
-    }
-
-    public void setServiceFee(BigDecimal serviceFee) {
+    void setServiceFee(BigDecimal serviceFee) {
         if (serviceFee == null || serviceFee.signum() < 0) {
-            throw new IllegalArgumentException("Service fee not be must negative");
+            throw new IllegalArgumentException("service fee must be zero or greater");
         }
         this.serviceFee = serviceFee;
     }
 
-    public BigDecimal getDiscount() {
-        return discount;
-    }
-
-    public void setDiscount(BigDecimal discount) {
+    void setDiscount(BigDecimal discount) {
         if (discount == null || discount.signum() < 0) {
-            throw new IllegalArgumentException("Discount not be must negative");
+            throw new IllegalArgumentException("discount must be zero or greater");
         }
         this.discount = discount;
     }
-
-    public BigDecimal getTotal() {
-        return total;
-    }
-
-    public void setTotal(BigDecimal total) {
+    
+    void setTotal(BigDecimal total) {
         if (total == null || total.signum() < 0) {
-            throw new IllegalArgumentException("Total not be must negative");
+            throw new IllegalArgumentException("total must be zero or greater");
         }
         this.total = total;
     }
 
-    public Instant getClosedAt() {
-        return closedAt;
-    }
-
-    public void setClosedAt(Instant closedAt) {
-        this.closedAt = closedAt;
-    }
+    Long getId() { return id; }
+    Order getOrder() { return order; }
+    BigDecimal getSubtotal() { return subtotal; }
+    BigDecimal getServiceFee() { return serviceFee; }
+    BigDecimal getDiscount() { return discount; }
+    BigDecimal getTotal() { return total; }
+    Instant getClosedAt() { return closedAt; }
 }

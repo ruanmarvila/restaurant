@@ -1,11 +1,11 @@
-package dev.ruancmm.restaurant.orders;
+package dev.ruancmm.restaurant.orders.internal;
 
 import java.math.BigDecimal;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 
-public record BillClosingRequest(
+record BillClosingRequest(
     @NotNull
     @PositiveOrZero 
     BigDecimal serviceFee,
@@ -13,5 +13,4 @@ public record BillClosingRequest(
     @NotNull
     @PositiveOrZero 
     BigDecimal discount
-) {
-}
+) {}
