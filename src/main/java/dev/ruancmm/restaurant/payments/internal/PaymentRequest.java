@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.payments;
+package dev.ruancmm.restaurant.payments.internal;
 
 import java.math.BigDecimal;
 
@@ -12,6 +12,5 @@ public record PaymentRequest(
     BigDecimal amount,
 
     @NotBlank
-    String paymentMethod
-) {
-}
+    String method
+) {}

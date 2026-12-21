@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.payments;
+package dev.ruancmm.restaurant.payments.internal;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,5 +10,5 @@ import jakarta.validation.Valid;
 public interface PaymentClient {
 
     @PostMapping("/payments/process")
-    PaymentResponse process(@RequestBody @Valid PaymentRequest request);
+    GatewayResult process(@RequestBody @Valid PaymentRequest request);
 }

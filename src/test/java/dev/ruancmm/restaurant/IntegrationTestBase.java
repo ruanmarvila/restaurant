@@ -14,8 +14,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import dev.ruancmm.restaurant.payments.PaymentClient;
-import dev.ruancmm.restaurant.payments.PaymentResponse;
+import dev.ruancmm.restaurant.payments.internal.GatewayResult;
+import dev.ruancmm.restaurant.payments.internal.PaymentClient;
+import dev.ruancmm.restaurant.payments.internal.PaymentStatus;
 import dev.ruancmm.restaurant.support.TestApi;
 
 @SpringBootTest
@@ -43,6 +44,6 @@ public abstract class IntegrationTestBase {
             RESTART IDENTITY CASCADE
             """);
         when(paymentClient.process(any()))
-            .thenReturn(new PaymentResponse("APPROVED", UUID.randomUUID().toString()));
+            .thenReturn(new GatewayResult(PaymentStatus.APPROVED, UUID.randomUUID().toString()));
     }
 }

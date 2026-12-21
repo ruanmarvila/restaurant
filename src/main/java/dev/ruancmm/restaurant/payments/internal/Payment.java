@@ -1,4 +1,4 @@
-package dev.ruancmm.restaurant.payments;
+package dev.ruancmm.restaurant.payments.internal;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -15,7 +15,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "payments") 
-public class Payment {
+class Payment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,9 +28,11 @@ public class Payment {
     private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
     private PaymentMethod paymentMethod;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
     private PaymentStatus status = PaymentStatus.PENDING;
 
     @Column(name = "external_transaction_code", length = 100)
@@ -42,80 +44,43 @@ public class Payment {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    public Payment() {}
+    protected  Payment() {}
 
-    public Payment(
+    Payment(
         Long orderId,
         PaymentMethod paymentMethod,
         PaymentStatus status,
-        BigDecimal amount,
-        Instant paidAt
+        BigDecimal amount
     ) {
         this.orderId = orderId;
         this.paymentMethod = paymentMethod;
         this.status = status;
         this.amount = amount;
-        this.paidAt = paidAt;
     }
 
     @PrePersist
-    public void prePersist() {
+    void prePersist() {
         createdAt = Instant.now();
     }
 
-    public Long getId() {
-        return id;
+    void approve(String transactionCode, Instant now) {
+        if (transactionCode == null) {
+            throw new IllegalArgumentException("code must not be null");
+        }
+        this.externalTransactionCode = transactionCode;
+        this.paidAt = now;
     }
 
-    public Long getOrderId() {
-        return orderId;
+    void refuse() {
+        this.status = PaymentStatus.REFUSED;
     }
 
-    public BigDecimal getAmount() {
-        return amount;
-    }
-
-    public void setAmount(BigDecimal amount) {
-        this.amount = amount;
-    }
-
-    public PaymentMethod getPaymentMethod() {
-        return paymentMethod;
-    }
-
-    public void setPaymentMethod(PaymentMethod paymentMethod) {
-        this.paymentMethod = paymentMethod;
-    }
-
-    public PaymentStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(PaymentStatus status) {
-        this.status = status;
-    }
-
-    public String getExternalTransactionCode() {
-        return externalTransactionCode;
-    }
-
-    public void setExternalTransactionCode(String externalTransactionCode) {
-        this.externalTransactionCode = externalTransactionCode;
-    }
-
-    public Instant getPaidAt() {
-        return paidAt;
-    }
-
-    public void setPaidAt(Instant paidAt) {
-        this.paidAt = paidAt;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Instant createdAt) {
-        this.createdAt = createdAt;
-    }
+    Long getId() { return id; }
+    Long getOrderId() { return orderId; }
+    BigDecimal getAmount() { return amount; }
+    PaymentMethod getPaymentMethod() { return paymentMethod; }
+    PaymentStatus getStatus() { return status; } 
+    String getExternalTransactionCode() { return externalTransactionCode; }
+    Instant getPaidAt() { return paidAt; }
+    Instant getCreatedAt() { return createdAt; }
 }
