@@ -20,12 +20,12 @@ class TableController {
 
     private final TableService service;
 
-    public TableController(TableService service) {
+    TableController(TableService service) {
         this.service = service;
     }
 
     @PostMapping
-    public ResponseEntity<TableResponse> create(@Valid @RequestBody TableRequest request) {
+    ResponseEntity<TableResponse> create(@Valid @RequestBody TableRequest request) {
         TableResponse response = service.create(request);
         return ResponseEntity
                 .created(URI.create("/tables/" + response.id()))
@@ -33,12 +33,12 @@ class TableController {
     }
 
     @GetMapping
-    public List<TableResponse> findAll() {
+    List<TableResponse> findAll() {
         return service.findAll();
     }
 
     @GetMapping("/{id}")
-    public TableResponse findById(@PathVariable Long id) {
+    TableResponse findById(@PathVariable Long id) {
         return service.findById(id);
     }
 }

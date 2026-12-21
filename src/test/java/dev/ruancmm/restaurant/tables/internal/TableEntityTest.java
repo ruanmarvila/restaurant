@@ -44,7 +44,7 @@ class TableEntityTest {
             () -> table.occupy()
         );
 
-        assertEquals("Table 1 is not free", exception.getMessage());
+        assertEquals("table 1 is not free", exception.getMessage());
     }
 
     @Test
@@ -62,7 +62,7 @@ class TableEntityTest {
             () -> table.release()
         );
 
-        assertEquals("Table 1 is not occupied", exception.getMessage());
+        assertEquals("table 1 is not occupied", exception.getMessage());
     }
 
     @ParameterizedTest
@@ -74,7 +74,7 @@ class TableEntityTest {
             () -> new RestaurantTable(number, null, 4)
         );
 
-        assertEquals("Number must be positive", exception.getMessage());
+        assertEquals("number must be positive", exception.getMessage());
     }
 
     @ParameterizedTest
@@ -85,7 +85,7 @@ class TableEntityTest {
             () -> new RestaurantTable(1, null, capacity)
         );
 
-        assertEquals("Capacity must be positive", exception.getMessage());
+        assertEquals("capacity must be positive", exception.getMessage());
     }
 
     @Test

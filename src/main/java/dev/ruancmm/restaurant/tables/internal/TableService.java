@@ -20,7 +20,7 @@ class TableService implements TableApi {
 
     private final RestaurantTableRepository repository;
 
-    public TableService(RestaurantTableRepository repository) {
+    TableService(RestaurantTableRepository repository) {
         this.repository = repository;
     }
 

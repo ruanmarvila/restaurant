@@ -14,5 +14,4 @@ record TableRequest(
 
     @Positive
     Integer capacity
-) {
-}
+) {}

@@ -37,22 +37,22 @@ class RestaurantTable {
     protected  RestaurantTable() {}
 
     RestaurantTable(Integer number, String description, Integer capacity) {
-        this.number = requirePositive(number, "Number");
+        this.number = requirePositive(number, "number");
         this.description = description;
-        this.capacity = capacity == null ? DEFAULT_CAPACITY : requirePositive(capacity, "Capacity");
+        this.capacity = capacity == null ? DEFAULT_CAPACITY : requirePositive(capacity, "capacity");
         this.status = TableStatus.FREE;
     }
 
     void occupy() {
         if (this.status != TableStatus.FREE) {
-            throw new ConflictException("Table " + this.number + " is not free");
+            throw new ConflictException("table " + this.number + " is not free");
         }
         this.status = TableStatus.OCCUPIED;
     }
 
     void release() {
         if (this.status != TableStatus.OCCUPIED) {
-            throw new ConflictException("Table " + this.number + " is not occupied");
+            throw new ConflictException("table " + this.number + " is not occupied");
         }
         this.status = TableStatus.FREE;
     }
@@ -68,23 +68,9 @@ class RestaurantTable {
         return value;
     }
 
-    Long getId() {
-        return id;
-    }
-
-    Integer getNumber() {
-        return number;
-    }
-
-    String getDescription() {
-        return description;
-    }
-
-    Integer getCapacity() {
-        return capacity;
-    }
-
-    TableStatus getStatus() {
-        return status;
-    }
+    Long getId() { return id; }
+    Integer getNumber() { return number; }
+    String getDescription() { return description; }
+    Integer getCapacity() { return capacity; }
+    TableStatus getStatus() { return status; }
 }
