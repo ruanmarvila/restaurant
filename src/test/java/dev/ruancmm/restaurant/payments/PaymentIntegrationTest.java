@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -11,6 +12,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import dev.ruancmm.restaurant.IntegrationTestBase;
+import dev.ruancmm.restaurant.payments.internal.GatewayResponse;
 
 public class PaymentIntegrationTest extends IntegrationTestBase {
 
@@ -26,11 +28,11 @@ public class PaymentIntegrationTest extends IntegrationTestBase {
     @Test
     void shouldRefusedPaymentAndKeepOrderOpen() throws Exception {
         when(paymentClient.process(any()))
-            .thenReturn(new PaymentResponse("REFUSED", UUID.randomUUID().toString()));
+            .thenReturn(new GatewayResponse("REFUSED", UUID.randomUUID().toString()));
 
         long orderId = readyToPay();
 
-        api.pay(orderId, "PIX");
+        api.postPay(orderId, "PIX").andExpect(status().isPaymentRequired());
 
         api.getOrder(orderId).andExpect(jsonPath("$.status").value("CLOSED"));
     }

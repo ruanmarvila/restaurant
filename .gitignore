@@ -5,6 +5,7 @@ target/
 !**/src/test/**/target/
 
 .env
+docs/
 
 ### STS ###
 .apt_generated
