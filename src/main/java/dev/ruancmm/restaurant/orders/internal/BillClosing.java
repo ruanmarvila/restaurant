@@ -51,43 +51,22 @@ class BillClosing {
         BigDecimal total
     ) {
         this.order = order;
-        setSubtotal(subtotal);
-        setServiceFee(serviceFee);
-        setDiscount(discount);
-        setTotal(total);
+        this.subtotal = requireNonNegative("subtotal", subtotal);
+        this.serviceFee = requireNonNegative("service fee", serviceFee);
+        this.discount = requireNonNegative("discount", discount);
+        this.total = requireNonNegative("total", total);
+    }
+
+    private BigDecimal requireNonNegative(String field, BigDecimal value) {
+        if (value == null || value.signum() < 0) {
+            throw new IllegalArgumentException(field + " must be zero or greater");
+        }
+        return value;
     }
 
     @PrePersist 
     void prePersist() {
         closedAt = Instant.now();
-    }
-
-    void setSubtotal(BigDecimal subtotal) {
-        if (subtotal == null || subtotal.signum() < 0) {
-            throw new IllegalArgumentException("subtotal must be zero or greater");
-        }
-        this.subtotal = subtotal;
-    }
-
-    void setServiceFee(BigDecimal serviceFee) {
-        if (serviceFee == null || serviceFee.signum() < 0) {
-            throw new IllegalArgumentException("service fee must be zero or greater");
-        }
-        this.serviceFee = serviceFee;
-    }
-
-    void setDiscount(BigDecimal discount) {
-        if (discount == null || discount.signum() < 0) {
-            throw new IllegalArgumentException("discount must be zero or greater");
-        }
-        this.discount = discount;
-    }
-    
-    void setTotal(BigDecimal total) {
-        if (total == null || total.signum() < 0) {
-            throw new IllegalArgumentException("total must be zero or greater");
-        }
-        this.total = total;
     }
 
     Long getId() { return id; }

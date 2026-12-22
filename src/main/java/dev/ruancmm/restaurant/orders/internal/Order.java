@@ -39,14 +39,14 @@ class Order {
     protected Order() {}
 
     Order(Long tableId, OrderStatus status, String observation) {
-        this.tableId = tableId;
+        this.tableId = requirePositive(tableId);
         this.status = status != null ? status : OrderStatus.OPEN;
         this.observation = observation;
     }
 
     void close(Instant now) {
         if (!status.canTransitionTo(OrderStatus.CLOSED)) {
-            throw new ConflictException("Order is not open");
+            throw new ConflictException("order is not open");
         }
         this.status = OrderStatus.CLOSED;
         this.closedAt = now;
@@ -54,13 +54,20 @@ class Order {
 
     void requirePayable() {
         if (!status.canTransitionTo(OrderStatus.PAID)) {
-            throw new ConflictException("Bill is not closed or was already paid");
+            throw new ConflictException("bill is not closed or was already paid");
         }
     }
 
     void markPaid() {
         requirePayable();
         this.status = OrderStatus.PAID;
+    }
+
+    private static Long requirePositive(Long id) {
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException("table id must be positive");
+        }
+        return id;
     }
 
     @PrePersist
