@@ -69,6 +69,7 @@ class Payment {
         }
         this.externalTransactionCode = transactionCode;
         this.paidAt = now;
+        this.status = PaymentStatus.APPROVED;
     }
 
     void refuse() {

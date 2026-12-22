@@ -187,13 +187,13 @@ public class TestApi {
         return idOf(postCloseBill(orderId).andExpect(status().isCreated()));
     }
 
-    public ResultActions postPay(long orderId, String paymentMethod) throws Exception {
-        return mockMvc.perform(post("/orders/{orderId}/pay", orderId)
-            .param("paymentMethod", paymentMethod));
+    public ResultActions postPay(long orderId, String method) throws Exception {
+        return mockMvc.perform(post("/orders/{orderId}/payments", orderId)
+            .param("method", method));
     }
 
-    public void pay(long orderId, String paymentMethod) throws Exception {
-        postPay(orderId, paymentMethod).andExpect(status().isOk());
+    public long pay(long orderId, String method) throws Exception {
+        return idOf(postPay(orderId, method).andExpect(status().isCreated()));
     }
 
     private long idOf(ResultActions result) throws Exception {

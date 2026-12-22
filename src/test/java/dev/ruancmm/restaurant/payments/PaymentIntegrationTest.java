@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -31,7 +32,7 @@ public class PaymentIntegrationTest extends IntegrationTestBase {
 
         long orderId = readyToPay();
 
-        api.pay(orderId, "PIX");
+        api.postPay(orderId, "PIX").andExpect(status().isPaymentRequired());
 
         api.getOrder(orderId).andExpect(jsonPath("$.status").value("CLOSED"));
     }
