@@ -1,6 +1,7 @@
 package dev.ruancmm.restaurant.products.internal;
 
 import java.math.BigDecimal;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -33,7 +35,7 @@ class ProductEntityTest {
             () -> product.setName(name)
         );
 
-        assertEquals("name not must be blank", exception.getMessage());
+        assertEquals("name must not be blank", exception.getMessage());
     }
 
     @Test
@@ -43,28 +45,19 @@ class ProductEntityTest {
             () -> product.setName("a".repeat(151))
         );
 
-        assertEquals("name not must be greater then 150", exception.getMessage());
+        assertEquals("name must not be greater then 150", exception.getMessage());
     }
 
 
-    @Test
-    void shouldRejectWhenPriceIsNull() {
+    @ParameterizedTest
+    @MethodSource("invalidValues")
+    void shouldRejectWhenPriceIsNullOrNegative(BigDecimal price) {
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
             () -> product.setPrice(null)
         );
 
-        assertEquals("Price not must be negative", exception.getMessage());
-    }
-
-    @Test
-    void shouldRejectWhenPriceIsNegative() {
-        IllegalArgumentException exception = assertThrows(
-            IllegalArgumentException.class,
-            () -> product.setPrice(new BigDecimal("-10.90"))
-        );
-
-        assertEquals("Price not must be negative", exception.getMessage());
+        assertEquals("price must be zero or greater", exception.getMessage());
     }
 
     @Test
@@ -82,6 +75,15 @@ class ProductEntityTest {
             () -> product.setPreparationTimeMinutes(-10)
         );
 
-        assertEquals("preparationTimeMinutes not must be negative", exception.getMessage());
+        assertEquals("preparationTimeMinutes must not be negative", exception.getMessage());
+    }
+
+    static Stream<BigDecimal> invalidValues() {
+        return Stream.of(
+            null,
+            BigDecimal.valueOf(-1),
+            BigDecimal.valueOf(-10),
+            new BigDecimal("-0.01")
+        );
     }
 }

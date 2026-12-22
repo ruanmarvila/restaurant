@@ -30,23 +30,15 @@ class ProductCategory {
 
     private String validateName(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name not must be blank");
+            throw new IllegalArgumentException("name must not be blank");
         }
         if (name.length() > 100) {
-            throw new IllegalArgumentException("Name not must be greater then 100");
+            throw new IllegalArgumentException("name must not be greater then 100");
         }
         return name;
     }
 
-    Long getId() {
-        return id;
-    }
-
-    String getName() {
-        return name;
-    }
-
-    Boolean getActive() {
-        return active;
-    }
+    Long getId() { return id; }
+    String getName() { return name; }
+    Boolean getActive() { return active; }
 }

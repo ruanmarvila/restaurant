@@ -22,7 +22,7 @@ class ProductCategoryEntityTest {
             () -> new ProductCategory(name, true)
         );
 
-        assertEquals("Name not must be blank", exception.getMessage());
+        assertEquals("name must not be blank", exception.getMessage());
     }
 
     @Test
@@ -32,7 +32,7 @@ class ProductCategoryEntityTest {
             () -> new ProductCategory("a".repeat(101), true)
         );
 
-        assertEquals("Name not must be greater then 100", exception.getMessage());
+        assertEquals("name must not be greater then 100", exception.getMessage());
     }
 
     void shouldUseTrueAsDefaultValueWhenActiveIsNull() {

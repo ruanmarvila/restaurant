@@ -82,81 +82,55 @@ class Product {
         setPreparationTimeMinutes(preparationTimeMinutes);
     }
 
-    ProductSummary toSummary() {
-        return new ProductSummary(id, name, price, available, preparationTimeMinutes);
-    }
-
-    @PrePersist
-    public void prePersist() {
-        createdAt = Instant.now();
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-        updatedAt = Instant.now();
-    }
-
-    Long getId() {
-        return id;
-    }
-
-    ProductCategory getCategory() {
-        return category;
-    }
-
-    String getName() {
-        return name;
-    }
-
     void setName(String name) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("name not must be blank");
+            throw new IllegalArgumentException("name must not be blank");
         }
         if (name.length() > 150) {
-            throw new IllegalArgumentException("name not must be greater then 150");
+            throw new IllegalArgumentException("name must not be greater then 150");
         }
         this.name = name;
     }
 
-    String getDescription() {
-        return description;
-    }
-
-    BigDecimal getPrice() {
-        return price;
-    }
-
     void setPrice(BigDecimal price) {
         if (price == null || price.signum() < 0) {
-            throw new IllegalArgumentException("Price not must be negative");
+            throw new IllegalArgumentException("price must be zero or greater");
         }
         this.price = price;
-    }
-
-    Boolean getAvailable() {
-        return available;
     }
 
     void setAvailable(Boolean available) {
         this.available = available != null ? available : true;
     }
 
-    Integer getPreparationTimeMinutes() {
-        return preparationTimeMinutes;
-    }
-
     void setPreparationTimeMinutes(Integer preparationTimeMinutes) {
         if (preparationTimeMinutes != null && preparationTimeMinutes < 0) {
-            throw new IllegalArgumentException("preparationTimeMinutes not must be negative");
+            throw new IllegalArgumentException("preparationTimeMinutes must not be negative");
         }
         this.preparationTimeMinutes = preparationTimeMinutes;
     }
 
-    Instant getCreatedAt() {
-        return createdAt;
+    ProductSummary toSummary() {
+        return new ProductSummary(id, name, price, available, preparationTimeMinutes);
     }
 
-    Instant getUpdatedAt() {
-        return updatedAt;
+    @PrePersist
+    void prePersist() {
+        createdAt = Instant.now();
     }
+
+    @PreUpdate
+    void preUpdate() {
+        updatedAt = Instant.now();
+    }
+
+    Long getId() { return id; }
+    ProductCategory getCategory() { return category; }
+    String getName() { return name; }
+    String getDescription() { return description; }
+    BigDecimal getPrice() { return price; }
+    Boolean getAvailable() { return available; }
+    Integer getPreparationTimeMinutes() { return preparationTimeMinutes; }
+    Instant getCreatedAt() { return createdAt; }
+    Instant getUpdatedAt() { return updatedAt; }
 }
