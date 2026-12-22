@@ -11,8 +11,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import dev.ruancmm.restaurant.IntegrationTestBase;
-import dev.ruancmm.restaurant.payments.internal.GatewayResult;
-import dev.ruancmm.restaurant.payments.internal.PaymentStatus;
+import dev.ruancmm.restaurant.payments.internal.GatewayResponse;
 
 public class PaymentIntegrationTest extends IntegrationTestBase {
 
@@ -28,7 +27,7 @@ public class PaymentIntegrationTest extends IntegrationTestBase {
     @Test
     void shouldRefusedPaymentAndKeepOrderOpen() throws Exception {
         when(paymentClient.process(any()))
-            .thenReturn(new GatewayResult(PaymentStatus.REFUSED, UUID.randomUUID().toString()));
+            .thenReturn(new GatewayResponse("REFUSED", UUID.randomUUID().toString()));
 
         long orderId = readyToPay();
 

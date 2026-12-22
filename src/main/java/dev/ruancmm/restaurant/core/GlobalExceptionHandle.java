@@ -17,11 +17,23 @@ class GlobalExceptionHandle {
         ErrorResponse response = new ErrorResponse(
             Instant.now(),
             ex.getStatus().value(),
-            "Business error",
+            ex.getStatus().name(),
             List.of(ex.getMessage())
         );
 
         return ResponseEntity.status(response.status()).body(response);
+    }
+
+    @ExceptionHandler(ExternalServiceException.class)
+    public ResponseEntity<ErrorResponse> handlerExternalException(ExternalServiceException ex) {
+        ErrorResponse response = new ErrorResponse(
+            Instant.now(),
+            ex.getStatus().value(),
+            "BAD_GATEWAY",
+            List.of(ex.getMessage(), ex.getCause().toString())
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(response);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -34,7 +46,7 @@ class GlobalExceptionHandle {
         ErrorResponse response = new ErrorResponse(
             Instant.now(),
             ex.getStatusCode().value(),
-            "Validation error",
+            "UNPROCESSABLE_CONTENT",
             errors
         );
 

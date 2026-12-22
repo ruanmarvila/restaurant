@@ -1,7 +1,8 @@
 package dev.ruancmm.restaurant.payments.internal;
 
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+
+import feign.FeignException;
 
 @Component
 class PaymentGateway {
@@ -12,10 +13,28 @@ class PaymentGateway {
         this.client = client;
     }
 
-    @Transactional
     GatewayResult charge(Payment payment) {
-        PaymentRequest request = new PaymentRequest(payment.getAmount(), payment.getPaymentMethod().name());
+        return toResult(call(payment));
+    }
 
-        return client.process(request);
+    private GatewayResponse call(Payment payment) {
+        try {
+            return client.process(new GatewayRequest(
+                payment.getOrderId(), payment.getAmount(), payment.getPaymentMethod().name()
+            ));
+        } catch (FeignException e) {
+            throw new GatewayException("Payment API call failed", e);
+        }
+    }
+
+    static GatewayResult toResult(GatewayResponse response) {
+        if (response == null || response.status() == null) {
+            throw new GatewayException("Empty response from payment API");
+        }
+        return switch (response.status()) {
+            case "APPROVED" -> new GatewayResult(PaymentStatus.APPROVED, response.transactionCode());
+            case "REFUSED" -> new GatewayResult(PaymentStatus.REFUSED, null);
+            default -> throw new GatewayException("Unexpected status: " + response.status());
+        };
     }
 }
