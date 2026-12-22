@@ -73,4 +73,7 @@ class RestaurantTable {
     String getDescription() { return description; }
     Integer getCapacity() { return capacity; }
     TableStatus getStatus() { return status; }
+
+    // Using in tests
+    void setId(Long id) { this.id = id; }
 }
