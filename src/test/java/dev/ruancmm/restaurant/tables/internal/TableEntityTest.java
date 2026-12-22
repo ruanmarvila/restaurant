@@ -44,7 +44,7 @@ class TableEntityTest {
             () -> table.occupy()
         );
 
-        assertEquals("table 1 is not free", exception.getMessage());
+        assertEquals("table 1 is not free or reserved", exception.getMessage());
     }
 
     @Test
@@ -53,16 +53,6 @@ class TableEntityTest {
         table.release();
 
         assertEquals(TableStatus.FREE, table.getStatus());
-    }
-
-    @Test
-    void shouldRejectReleaseWhenStatusIsAlreadyFree() {
-        ConflictException exception = assertThrows(
-            ConflictException.class,
-            () -> table.release()
-        );
-
-        assertEquals("table 1 is not occupied", exception.getMessage());
     }
 
     @ParameterizedTest

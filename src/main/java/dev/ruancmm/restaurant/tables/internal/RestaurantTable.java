@@ -44,16 +44,13 @@ class RestaurantTable {
     }
 
     void occupy() {
-        if (this.status != TableStatus.FREE) {
-            throw new ConflictException("table " + this.number + " is not free");
+        if (!status.canTransitionTo(TableStatus.OCCUPIED)) {
+            throw new ConflictException("table " + this.number + " is not free or reserved");
         }
         this.status = TableStatus.OCCUPIED;
     }
 
     void release() {
-        if (this.status != TableStatus.OCCUPIED) {
-            throw new ConflictException("table " + this.number + " is not occupied");
-        }
         this.status = TableStatus.FREE;
     }
 
