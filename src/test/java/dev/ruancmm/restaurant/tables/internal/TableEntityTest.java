@@ -41,10 +41,10 @@ class TableEntityTest {
 
         ConflictException exception = assertThrows(
             ConflictException.class,
-            () -> table.occupy()
+            table::occupy
         );
 
-        assertEquals("table 1 is not free or reserved", exception.getMessage());
+        assertEquals("table 1 cannot change from OCCUPIED to OCCUPIED", exception.getMessage());
     }
 
     @Test
@@ -53,6 +53,58 @@ class TableEntityTest {
         table.release();
 
         assertEquals(TableStatus.FREE, table.getStatus());
+    }
+
+    @Test
+    void shouldRejectReleaseWhenTableIsInactive() {
+        table.deactivate();
+
+        ConflictException exception = assertThrows(
+            ConflictException.class, 
+            table::release
+        );
+
+        assertEquals("table 1 cannot change from INACTIVE to FREE", exception.getMessage());
+    }
+
+    @Test
+    void shouldChangesStatusToInactive() {
+        table.deactivate();
+
+        assertEquals(TableStatus.INACTIVE, table.getStatus());
+    }
+
+    @Test
+    void shouldDeactivateIsIdempotent() {
+        table.deactivate();
+        table.deactivate();
+
+        assertEquals(TableStatus.INACTIVE, table.getStatus());
+    }
+
+    @Test
+    void shouldRejectDeactivateWhenStatusIsNotFree() {
+        table.occupy();
+
+        ConflictException exception = assertThrows(
+            ConflictException.class,
+            table::deactivate
+        );
+
+        assertEquals("table 1 cannot change from OCCUPIED to INACTIVE", exception.getMessage());
+    }
+
+    @Test
+    void shouldActivateDoesNotFreeAOccupiedTable() {
+        table.occupy();
+        table.activate();
+
+        ConflictException exception = assertThrows(
+            ConflictException.class, 
+            table::occupy
+        );
+
+        assertEquals("table 1 cannot change from OCCUPIED to OCCUPIED", exception.getMessage());
     }
 
     @ParameterizedTest

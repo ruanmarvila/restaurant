@@ -1,5 +1,7 @@
 package dev.ruancmm.restaurant.tables.internal;
 
+import java.util.Set;
+
 import dev.ruancmm.restaurant.core.ConflictException;
 import dev.ruancmm.restaurant.tables.TableSummary;
 import jakarta.persistence.Column;
@@ -43,15 +45,33 @@ class RestaurantTable {
         this.status = TableStatus.FREE;
     }
 
-    void occupy() {
-        if (!status.canTransitionTo(TableStatus.OCCUPIED)) {
-            throw new ConflictException("table " + this.number + " is not free or reserved");
-        }
-        this.status = TableStatus.OCCUPIED;
+    void update(Integer number, String description, Integer capacity) {
+        this.number = requirePositive(number, "number");
+        this.description = description;
+        this.capacity = capacity == null ? DEFAULT_CAPACITY : requirePositive(capacity, "capacity");
     }
 
+    void occupy() { move(Set.of(TableStatus.FREE), TableStatus.OCCUPIED); }
+
     void release() {
+        if (status == TableStatus.FREE) return;
+        move(Set.of(TableStatus.OCCUPIED), TableStatus.FREE);
+    }
+
+    void deactivate() {
+        if (status == TableStatus.INACTIVE) return;
+        move(Set.of(TableStatus.FREE), TableStatus.INACTIVE);
+    }
+
+    void activate() {
+        if (status != TableStatus.INACTIVE) return;
         this.status = TableStatus.FREE;
+    }
+
+    void requireDeletable() {
+        if (status == TableStatus.OCCUPIED || status == TableStatus.RESERVED) {
+            throw new ConflictException("table " + number + " is in use");
+        }
     }
 
     TableSummary toSummary() {
@@ -63,6 +83,15 @@ class RestaurantTable {
             throw new IllegalArgumentException(field + " must be positive");
         }
         return value;
+    }
+
+    private void move(Set<TableStatus> allowedFrom, TableStatus to) {
+        if (!allowedFrom.contains(status)) {
+            throw new ConflictException(
+                "table " + number + " cannot change from " + status + " to " + to
+            );
+        }
+        this.status = to;
     }
 
     Long getId() { return id; }

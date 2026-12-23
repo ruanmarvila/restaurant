@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -72,6 +73,41 @@ class TableService implements TableApi {
     @Transactional(readOnly = true)
     TableResponse findById(Long id) {
         return TableResponse.fromEntity(find(id));
+    }
+
+    @Transactional
+    TableResponse update(Long id, TableRequest request) {
+        RestaurantTable table = find(id);
+        if (repository.existsByNumber(request.number())) {
+            throw new ConflictException("Table number already exists: " + request.number());
+        }
+        table.update(request.number(), request.description(), request.capacity());
+        return TableResponse.fromEntity(table);
+    }
+
+    @Transactional
+    void deactivate(Long id) {
+        find(id).deactivate();
+    }
+
+    @Transactional
+    void activate(Long id) {
+        find(id).activate();
+    }
+
+    @Transactional
+    void delete(Long id) {
+        RestaurantTable table = find(id);
+        table.requireDeletable();
+        try {
+            repository.delete(table);
+            repository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new ConflictException(
+                "table " + table.getNumber() + 
+                " has history and cannot be deleted; deactivate is instead"
+            );
+        }
     }
 
     private RestaurantTable find(Long id) {
