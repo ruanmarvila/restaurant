@@ -8,5 +8,4 @@ public record ErrorResponse(
     Integer status,
     String error,
     List<String> messages 
-) {
-}
+) {}
