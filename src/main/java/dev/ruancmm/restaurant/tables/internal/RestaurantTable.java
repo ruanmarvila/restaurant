@@ -101,5 +101,5 @@ class RestaurantTable {
     TableStatus getStatus() { return status; }
 
     // Using in tests
-    void setId(Long id) { this.id = id; }
+    RestaurantTable setId(Long id) { this.id = id; return this; }
 }

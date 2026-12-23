@@ -31,7 +31,6 @@ class TableService implements TableApi {
         return find(id).toSummary();
     }
 
-    @SuppressWarnings("null")
     @Override
     @Transactional(readOnly = true)
     public Map<Long, TableSummary> findAllByIds(Collection<Long> ids) {
@@ -78,7 +77,7 @@ class TableService implements TableApi {
     @Transactional
     TableResponse update(Long id, TableRequest request) {
         RestaurantTable table = find(id);
-        if (repository.existsByNumber(request.number())) {
+        if (repository.existsByNumberAndIdNot(request.number(), id)) {
             throw new ConflictException("Table number already exists: " + request.number());
         }
         table.update(request.number(), request.description(), request.capacity());
@@ -104,7 +103,7 @@ class TableService implements TableApi {
             repository.flush();
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException(
-                "table " + table.getNumber() + 
+                "Table " + table.getNumber() + 
                 " has history and cannot be deleted; deactivate is instead"
             );
         }

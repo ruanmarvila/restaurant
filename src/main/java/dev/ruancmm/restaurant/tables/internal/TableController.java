@@ -51,7 +51,7 @@ class TableController {
     }
 
     @PatchMapping("/{id}/deactivate")
-    void deactive(@PathVariable Long id) {
+    void deactivate(@PathVariable Long id) {
         service.deactivate(id);
     }
 
