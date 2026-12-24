@@ -53,7 +53,6 @@ class KitchenService {
         return KitchenItemResponse.fromEntity(item, table, product);
     }
 
-    @SuppressWarnings("null")
     private List<KitchenItemResponse> toResponse(List<OrderItem> items) {
         Set<Long> tableIds = items.stream()
             .map(item -> item.getOrder().getTableId())

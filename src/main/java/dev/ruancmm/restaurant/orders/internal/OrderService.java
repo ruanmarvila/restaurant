@@ -54,7 +54,6 @@ class OrderService {
         return OrderResponse.fromEntity(repository.save(order), table);
     }
 
-    @SuppressWarnings("null")
     @Transactional(readOnly = true)
     Page<OrderResponse> list(Pageable pageable) {
         Page<Order> page = repository.findAll(pageable);
@@ -96,7 +95,6 @@ class OrderService {
         return OrderItemResponse.fromEntity(itemRepository.save(item), product);
     }
 
-    @SuppressWarnings("null")
     @Transactional(readOnly = true)
     List<OrderItemResponse> listItems(Long orderId) {
         List<OrderItem> items = itemRepository.findByOrderId(orderId);

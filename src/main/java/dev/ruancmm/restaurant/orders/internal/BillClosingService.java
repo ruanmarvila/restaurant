@@ -62,7 +62,6 @@ class BillClosingService {
             throw new ConflictException("All items can be delivered to closing a bill");
         }
 
-        @SuppressWarnings("null")
         BigDecimal subtotal = items
             .stream()
             .filter(item -> item.getStatus() != OrderItemStatus.CANCELED)

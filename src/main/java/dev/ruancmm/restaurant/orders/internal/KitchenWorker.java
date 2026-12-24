@@ -30,7 +30,6 @@ class KitchenWorker {
         this.productApi = productApi;
     }
 
-    @SuppressWarnings("null")
     @Scheduled(fixedRate = 60_000)
     void verifyDelayedItems() {
         List<OrderItem> items = itemRepository.findItemWithOrder(OrderItemStatus.IN_PREPARATION);
