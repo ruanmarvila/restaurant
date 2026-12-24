@@ -33,7 +33,6 @@ class ProductService implements ProductApi {
         return find(id).toSummary();
     }
 
-    @SuppressWarnings("null")
     @Override
     @Transactional(readOnly = true)
     public Map<Long, ProductSummary> findAllByIds(Collection<Long> ids) {

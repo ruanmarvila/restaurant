@@ -38,6 +38,18 @@ public class TestApi {
         return idOf(postTable(number).andExpect(status().isCreated()));
     }
 
+    public ResultActions getTable(Long id) throws Exception {
+        return mockMvc.perform(get("/tables/{id}", id));
+    }
+
+    public ResultActions deactivate(Long id) throws Exception {
+        return mockMvc.perform(patch("/tables/{id}/deactivate", id));
+    }
+
+    public ResultActions activate(Long id) throws Exception {
+        return mockMvc.perform(patch("/tables/{id}/activate", id));
+    }
+
     public ResultActions postOrderJson(String json) throws Exception {
         return mockMvc.perform(post("/orders")
             .contentType(MediaType.APPLICATION_JSON)
