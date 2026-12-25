@@ -1,5 +1,6 @@
 package dev.ruancmm.restaurant.support;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -38,6 +39,10 @@ public class TestApi {
         return idOf(postTable(number).andExpect(status().isCreated()));
     }
 
+    public ResultActions getTables() throws Exception {
+        return mockMvc.perform(get("/tables"));
+    }
+
     public ResultActions getTable(Long id) throws Exception {
         return mockMvc.perform(get("/tables/{id}", id));
     }
@@ -48,6 +53,10 @@ public class TestApi {
 
     public ResultActions activate(Long id) throws Exception {
         return mockMvc.perform(patch("/tables/{id}/activate", id));
+    }
+
+    public ResultActions deleteTable(Long id) throws Exception {
+        return mockMvc.perform(delete("/tables/{id}", id));
     }
 
     public ResultActions postOrderJson(String json) throws Exception {
