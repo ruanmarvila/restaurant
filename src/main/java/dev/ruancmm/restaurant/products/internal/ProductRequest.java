@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
-public record ProductRequest(
+record ProductRequest(
     @NotNull
     @Positive
     Long categoryId,
@@ -27,9 +27,4 @@ public record ProductRequest(
     Boolean available,
 
     Integer preparationTimeMinutes
-) {
-
-    public Product toEntity(ProductCategory category) {
-        return new Product(category, name, description, price, available, preparationTimeMinutes);
-    }
-}
+) {}

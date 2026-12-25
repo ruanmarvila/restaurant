@@ -133,4 +133,6 @@ class Product {
     Integer getPreparationTimeMinutes() { return preparationTimeMinutes; }
     Instant getCreatedAt() { return createdAt; }
     Instant getUpdatedAt() { return updatedAt; }
+
+    Product setId(Long id) { this.id = id; return this; }
 }

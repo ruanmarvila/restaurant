@@ -10,7 +10,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.ruancmm.restaurant.core.ConflictException;
 import dev.ruancmm.restaurant.core.ResourceNotFoundException;
 import dev.ruancmm.restaurant.products.ProductApi;
 import dev.ruancmm.restaurant.products.ProductSummary;
@@ -22,7 +21,7 @@ class ProductService implements ProductApi {
     private final ProductRepository repository;
     private final ProductCategoryRepository categoryRepository;
 
-    public ProductService(ProductRepository repository, ProductCategoryRepository categoryRepository) {
+    ProductService(ProductRepository repository, ProductCategoryRepository categoryRepository) {
         this.repository = repository;
         this.categoryRepository = categoryRepository;
     }
@@ -46,7 +45,14 @@ class ProductService implements ProductApi {
         ProductCategory category = categoryRepository.findById(request.categoryId())
             .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
 
-        Product product = request.toEntity(category);
+        Product product = new Product(
+            category, 
+            request.name(), 
+            request.description(), 
+            request.price(), 
+            request.available(), 
+            request.preparationTimeMinutes()
+        );
         return ProductResponse.fromEntity(repository.save(product));
     }
 
@@ -65,19 +71,35 @@ class ProductService implements ProductApi {
         Product product = find(id);
         ProductCategory category = categoryRepository.findById(request.categoryId())
             .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
-
-        if (!category.getActive()) {
-            throw new ConflictException("Category is inactive");
-        }
         
-        product.update(category, request.name(), request.description(), request.price(), request.available(), request.preparationTimeMinutes());
+        product.update(
+            category, 
+            request.name(), 
+            request.description(), 
+            request.price(), 
+            request.available(), 
+            request.preparationTimeMinutes()
+        );
 
         return ProductResponse.fromEntity(product);
     }
 
     @Transactional
+    void toUnavailable(Long id) {
+        find(id).setAvailable(false);
+    }
+
+    @Transactional
+    void toAvailable(Long id) {
+        find(id).setAvailable(true);
+    }
+
+    @Transactional
     void delete(Long id) {
-        repository.deleteById(id);
+        Product product = find(id);
+        if (!product.getAvailable()) {
+            repository.deleteById(id);
+        }
     }
 
     private Product find(Long id) {

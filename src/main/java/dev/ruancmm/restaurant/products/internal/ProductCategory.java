@@ -28,6 +28,15 @@ class ProductCategory {
         this.active = active != null ? active : true;
     }
 
+    void update(String name, Boolean active) {
+        this.name = validateName(name);
+        this.active = active != null ? active : true;
+    }
+
+    void deactivate() { this.active = false; }
+
+    void activate() { this.active = true; }
+
     private String validateName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("name must not be blank");
@@ -41,4 +50,6 @@ class ProductCategory {
     Long getId() { return id; }
     String getName() { return name; }
     Boolean getActive() { return active; }
+
+    ProductCategory setId(Long id) { this.id = id; return this;}
 }

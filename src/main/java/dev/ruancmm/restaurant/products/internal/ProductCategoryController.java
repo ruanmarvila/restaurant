@@ -4,8 +4,12 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -19,18 +23,47 @@ class ProductCategoryController {
 
     private final ProductCategoryService service;
 
-    public ProductCategoryController(ProductCategoryService service) {
+    ProductCategoryController(ProductCategoryService service) {
         this.service = service;
     }
 
     @PostMapping
     @ResponseStatus(code = HttpStatus.CREATED)
-    public ProductCategoryResponse register(@RequestBody @Valid ProductCategoryRequest request) {
+    ProductCategoryResponse register(@RequestBody @Valid ProductCategoryRequest request) {
         return service.register(request);
     }
 
     @GetMapping
-    public List<ProductCategoryResponse> list() {
+    List<ProductCategoryResponse> list() {
         return service.list();
+    }
+
+    @GetMapping("/{id}")
+    ProductCategoryResponse getById(@PathVariable Long id) {
+        return service.getById(id);
+    }
+
+    @PutMapping("/{id}")
+    ProductCategoryResponse update(
+        @PathVariable Long id, 
+        @RequestBody @Valid ProductCategoryRequest request
+    ) {
+        return service.update(id, request);
+    }
+
+    @PatchMapping("/{id}/deactivate")
+    void deactivate(@PathVariable Long id) {
+        service.deactivate(id);
+    }
+
+    @PatchMapping("/{id}/activate")
+    void activate(@PathVariable Long id) {
+        service.activate(id);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(code = HttpStatus.NO_CONTENT)
+    void delete(@PathVariable Long id) {
+        service.delete(id);
     }
 }
