@@ -82,6 +82,10 @@ class Product {
         setPreparationTimeMinutes(preparationTimeMinutes);
     }
 
+    void enable() { this.available = true; }
+
+    void disable() { this.available = false; }
+
     void setName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("name must not be blank");

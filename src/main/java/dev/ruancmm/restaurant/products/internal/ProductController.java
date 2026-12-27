@@ -48,14 +48,14 @@ class ProductController {
         return service.update(id, request);
     }
 
-    @PatchMapping("/{id}/unavailable")
-    void unavailable(@PathVariable Long id) {
-        service.toUnavailable(id);
+    @PatchMapping("/{id}/disable")
+    ProductResponse disable(@PathVariable Long id) {
+        return service.disable(id);
     }
 
-    @PatchMapping("/{id}/available")
-    void available(@PathVariable Long id) {
-        service.toAvailable(id);
+    @PatchMapping("/{id}/enable")
+    ProductResponse enable(@PathVariable Long id) {
+        return service.enable(id);
     }
 
     @DeleteMapping("/{id}")

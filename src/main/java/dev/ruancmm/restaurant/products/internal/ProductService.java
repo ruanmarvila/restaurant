@@ -85,20 +85,24 @@ class ProductService implements ProductApi {
     }
 
     @Transactional
-    void toUnavailable(Long id) {
-        find(id).setAvailable(false);
+    ProductResponse disable(Long id) {
+        Product product = find(id);
+        product.disable();
+        return ProductResponse.fromEntity(product);
     }
 
     @Transactional
-    void toAvailable(Long id) {
-        find(id).setAvailable(true);
+    ProductResponse enable(Long id) {
+        Product product = find(id);
+        product.enable();
+        return ProductResponse.fromEntity(product);
     }
 
     @Transactional
     void delete(Long id) {
         Product product = find(id);
         if (!product.getAvailable()) {
-            repository.deleteById(id);
+            repository.delete(product);
         }
     }
 

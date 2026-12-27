@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -76,6 +78,21 @@ class ProductEntityTest {
         );
 
         assertEquals("preparationTimeMinutes must not be negative", exception.getMessage());
+    }
+
+    @Test
+    void shouldDisableProduct() {
+        product.disable();
+
+        assertFalse(product.getAvailable());
+    }
+
+    @Test
+    void shouldEnableProduct() {
+        product.disable();
+        product.enable();
+
+        assertTrue(product.getAvailable());
     }
 
     static Stream<BigDecimal> invalidValues() {
