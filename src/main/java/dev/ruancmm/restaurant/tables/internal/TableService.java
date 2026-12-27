@@ -85,13 +85,17 @@ class TableService implements TableApi {
     }
 
     @Transactional
-    void deactivate(Long id) {
-        find(id).deactivate();
+    TableResponse deactivate(Long id) {
+        RestaurantTable table = find(id);
+        table.deactivate();
+        return TableResponse.fromEntity(table);
     }
 
     @Transactional
-    void activate(Long id) {
-        find(id).activate();
+    TableResponse activate(Long id) {
+        RestaurantTable table = find(id);
+        table.activate();
+        return TableResponse.fromEntity(table);
     }
 
     @Transactional

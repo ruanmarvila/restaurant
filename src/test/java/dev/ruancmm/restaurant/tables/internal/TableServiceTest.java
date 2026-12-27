@@ -241,9 +241,9 @@ class TableServiceTest {
         when(repository.findById(anyLong()))
             .thenReturn(Optional.of(table));
 
-        service.deactivate(1L);
+        TableResponse result = service.deactivate(1L);
 
-        assertEquals(TableStatus.INACTIVE, table.getStatus());
+        assertEquals(TableStatus.INACTIVE, result.status());
     }
 
     @Test
@@ -253,9 +253,9 @@ class TableServiceTest {
         when(repository.findById(anyLong()))
             .thenReturn(Optional.of(table));
 
-        service.activate(1L);
+        TableResponse result = service.activate(1L);
 
-        assertEquals(TableStatus.FREE, table.getStatus());
+        assertEquals(TableStatus.FREE, result.status());
     }
 
     @Test

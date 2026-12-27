@@ -167,16 +167,26 @@ class TableControllerTest {
 
     @Test
     void shouldDeactivateTable() throws Exception {
+        TableResponse response = new TableResponse(1L, 1, null, 2, TableStatus.INACTIVE);
+
+        when(service.deactivate(anyLong())).thenReturn(response);
+
         mockMvc.perform(patch("/tables/{id}/deactivate", 1L))
-            .andExpect(status().isOk());
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("INACTIVE"));
 
         verify(service).deactivate(anyLong());
     }
 
     @Test
     void shouldActivateTable() throws Exception {
+        TableResponse response = new TableResponse(1L, 1, null, 2, TableStatus.FREE);
+
+        when(service.activate(anyLong())).thenReturn(response);
+
         mockMvc.perform(patch("/tables/{id}/activate", 1L))
-            .andExpect(status().isOk());
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("FREE"));
 
         verify(service).activate(anyLong());
     }
@@ -184,7 +194,7 @@ class TableControllerTest {
     @Test
     void shouldDeleteTable() throws Exception {
         mockMvc.perform(delete("/tables/{id}", 1L))
-            .andExpect(status().isOk());
+            .andExpect(status().isNoContent());
 
         verify(service).delete(anyLong());
     }
