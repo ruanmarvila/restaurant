@@ -8,7 +8,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -203,9 +202,9 @@ class ProductServiceTest {
     void shouldDeleteProduct() {
         var product = new Product(category, "Suco de Maracujá", null, new BigDecimal("13.90"), false, null).setId(1L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(product));
+        when(repository.findById(1L)).thenReturn(Optional.of(product));
 
-        service.delete(anyLong());
+        service.delete(1L);
 
         verify(repository).delete(any(Product.class));
     }
@@ -230,6 +229,6 @@ class ProductServiceTest {
             exception.getMessage()
         );
 
-        verify(repository, never()).delete(product);
+        verify(repository).delete(product);
     }
 }

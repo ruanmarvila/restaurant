@@ -234,6 +234,10 @@ class CategoryControllerTest {
 
     @Test
     void shouldDeactivateCategory() throws Exception {
+        ProductCategoryResponse response = new ProductCategoryResponse(1L, "Bebidas", false);
+
+        when(service.deactivate(1L)).thenReturn(response);
+
         mockMvc.perform(patch("/products/categories/{id}/deactivate", 1L))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.active").value(false));
@@ -243,6 +247,10 @@ class CategoryControllerTest {
 
     @Test
     void shouldActivateCategory() throws Exception {
+        ProductCategoryResponse response = new ProductCategoryResponse(1L, "Bebidas", true);
+
+        when(service.activate(1L)).thenReturn(response);
+        
         mockMvc.perform(patch("/products/categories/{id}/activate", 1L))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.active").value(true));
