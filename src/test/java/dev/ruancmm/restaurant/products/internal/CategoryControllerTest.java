@@ -1,9 +1,11 @@
 package dev.ruancmm.restaurant.products.internal;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -16,6 +18,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -50,6 +55,7 @@ class CategoryControllerTest {
                 """))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.id").value(1L))
+            .andExpect(jsonPath("$.name").value("A"))
             .andExpect(jsonPath("$.active").value(true));
 
         verify(service).register(any(ProductCategoryRequest.class));
@@ -64,7 +70,7 @@ class CategoryControllerTest {
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
                 {
-                    "name": "A",
+                    "name": "Bebidas",
                     "active": true
                 }
                 """))
@@ -72,7 +78,60 @@ class CategoryControllerTest {
             .andExpect(jsonPath("$.status").value(409))
             .andExpect(jsonPath("$.messages[0]").value("Category name already exists: Bebidas"));
 
-        verify(service).register(any(ProductCategoryRequest.class));
+        verify(service).register(argThat(request ->
+            request.name().equals("Bebidas") && request.active()
+        ));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = " ")
+    void shouldReturn422WhenNameIsInvalid(String name) throws Exception {
+        String json = """
+            {
+                "name": %s,
+                "active": true
+            }
+            """.formatted(name == null ? "null" : "\"" + name + "\"");
+
+        mockMvc.perform(post("/products/categories")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json))
+            .andExpect(status().isUnprocessableContent());
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void shouldReturn422WhenNameExceeds100Characters() throws Exception {
+        String name = "a".repeat(101);
+
+        mockMvc.perform(post("/products/categories")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "name": "%s", 
+                    "active": true
+                }
+                """.formatted(name)))
+            .andExpect(status().isUnprocessableContent());
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void shouldReturn422WhenActiveIsNull() throws Exception {
+        mockMvc.perform(post("/products/categories")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "name": "Bebidas", 
+                    "active": null
+                }
+                """))
+            .andExpect(status().isUnprocessableContent());
+
+        verifyNoInteractions(service);
     }
 
     @Test
@@ -97,34 +156,34 @@ class CategoryControllerTest {
     void shouldGetCategoryById() throws Exception {
         var response = new ProductCategoryResponse(1L, "A", false);
 
-        when(service.getById(anyLong())).thenReturn(response);
+        when(service.getById(eq(1L))).thenReturn(response);
 
         mockMvc.perform(get("/products/categories/{id}", 1L))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(1L))
             .andExpect(jsonPath("$.name").value("A"));
 
-        verify(service).getById(anyLong());
+        verify(service).getById(1L);
     }
 
     @Test
     void shouldReturn404WhenCategoryNotFound() throws Exception {
         doThrow(new ResourceNotFoundException("Category not found"))
-            .when(service).getById(anyLong());
+            .when(service).getById(999L);
 
         mockMvc.perform(get("/products/categories/{id}", 999L))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.status").value(404))
             .andExpect(jsonPath("$.messages[0]").value("Category not found"));
 
-        verify(service).getById(anyLong());
+        verify(service).getById(999L);
     }
 
     @Test
     void shouldUpdateCategory() throws Exception {
         var response = new ProductCategoryResponse(1L, "B", false);
 
-        when(service.update(anyLong(), any(ProductCategoryRequest.class))).thenReturn(response);
+        when(service.update(eq(1L), any(ProductCategoryRequest.class))).thenReturn(response);
 
         mockMvc.perform(put("/products/categories/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
@@ -136,25 +195,59 @@ class CategoryControllerTest {
                 """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(1L))
-            .andExpect(jsonPath("$.active").value("false"));
+            .andExpect(jsonPath("$.active").value(false));
 
-        verify(service).update(anyLong(), any(ProductCategoryRequest.class));
+        verify(service).update(eq(1L), any(ProductCategoryRequest.class));
+    }
+
+    @Test
+    void shouldReturn409WhenUpdatingToAnExistingName() throws Exception {
+        doThrow(new ConflictException("Category name already exists: Bebidas"))
+            .when(service).update(eq(1L), any(ProductCategoryRequest.class));
+
+        mockMvc.perform(put("/products/categories/{id}", 1L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "name": "Bebidas",
+                        "active": true
+                    }
+                    """))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.status").value(409));
+    }
+
+    @Test
+    void shouldReturn422WhenUpdatingWithInvalidName() throws Exception {
+        mockMvc.perform(put("/products/categories/{id}", 1L)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "name": "", 
+                    "active": true
+                }
+                """))
+            .andExpect(status().isUnprocessableContent());
+
+        verifyNoInteractions(service);
     }
 
     @Test
     void shouldDeactivateCategory() throws Exception {
         mockMvc.perform(patch("/products/categories/{id}/deactivate", 1L))
-            .andExpect(status().isOk());
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.active").value(false));
 
-        verify(service).deactivate(anyLong());
+        verify(service).deactivate(1L);
     }
 
     @Test
     void shouldActivateCategory() throws Exception {
         mockMvc.perform(patch("/products/categories/{id}/activate", 1L))
-            .andExpect(status().isOk());
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.active").value(true));
 
-        verify(service).activate(anyLong());
+        verify(service).activate(1L);
     }
 
     @Test
@@ -162,6 +255,19 @@ class CategoryControllerTest {
         mockMvc.perform(delete("/products/categories/{id}", 1L))
             .andExpect(status().isNoContent());
 
-        verify(service).delete(anyLong());
+        verify(service).delete(1L);
+    }
+
+    @Test
+    void shouldReturn409WhenCategoryHasProducts() throws Exception {
+        doThrow(new ConflictException(
+            "Category A contains products. Move or delete the products, or deactivate category."
+        )).when(service).delete(1L);
+
+        mockMvc.perform(delete("/products/categories/{id}", 1L))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.status").value(409));
+
+        verify(service).delete(1L);
     }
 }

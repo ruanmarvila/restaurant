@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -23,11 +24,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import dev.ruancmm.restaurant.core.ConflictException;
 import dev.ruancmm.restaurant.core.ResourceNotFoundException;
 import dev.ruancmm.restaurant.products.ProductSummary;
 
@@ -208,13 +211,25 @@ class ProductServiceTest {
     }
 
     @Test
-    void shouldRejectDelete() {
-        var product = new Product(category, "Suco de Maracujá", null, new BigDecimal("13.90"), true, null).setId(1L);
+    void shouldRejectDeleteWhenTableHasHistory() {
+        Product product = new Product(category, "Suco de Maracujá", null, new BigDecimal("13.90"), false, null).setId(1L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(product));
+        when(repository.findById(1L))
+            .thenReturn(Optional.of(product));
 
-        service.delete(anyLong());
+        doThrow(new DataIntegrityViolationException("Foreign key violation"))
+            .when(repository).flush();
 
-        verify(repository, never()).delete(any(Product.class));
+        ConflictException exception = assertThrows(
+            ConflictException.class,
+            () -> service.delete(1L)
+        );
+
+        assertEquals(
+            "Product Suco de Maracujá has already been used. disable is instead.",
+            exception.getMessage()
+        );
+
+        verify(repository, never()).delete(product);
     }
 }

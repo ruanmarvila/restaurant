@@ -5,11 +5,13 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import dev.ruancmm.restaurant.core.ConflictException;
 import dev.ruancmm.restaurant.core.ResourceNotFoundException;
 import dev.ruancmm.restaurant.products.ProductApi;
 import dev.ruancmm.restaurant.products.ProductSummary;
@@ -101,8 +103,11 @@ class ProductService implements ProductApi {
     @Transactional
     void delete(Long id) {
         Product product = find(id);
-        if (!product.getAvailable()) {
+        try {
             repository.delete(product);
+            repository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new ConflictException("Product " + product.getName() + " has already been used. disable is instead.");
         }
     }
 

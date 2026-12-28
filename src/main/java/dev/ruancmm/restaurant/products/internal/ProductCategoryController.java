@@ -52,13 +52,13 @@ class ProductCategoryController {
     }
 
     @PatchMapping("/{id}/deactivate")
-    void deactivate(@PathVariable Long id) {
-        service.deactivate(id);
+    ProductCategoryResponse deactivate(@PathVariable Long id) {
+        return service.deactivate(id);
     }
 
     @PatchMapping("/{id}/activate")
-    void activate(@PathVariable Long id) {
-        service.activate(id);
+    ProductCategoryResponse activate(@PathVariable Long id) {
+        return service.activate(id);
     }
 
     @DeleteMapping("/{id}")

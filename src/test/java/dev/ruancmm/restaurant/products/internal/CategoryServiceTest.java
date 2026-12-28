@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -29,6 +28,9 @@ class CategoryServiceTest {
     @Mock
     private ProductCategoryRepository repository;
 
+    @Mock
+    private ProductRepository productRepository;
+
     @InjectMocks
     private ProductCategoryService service;
 
@@ -37,7 +39,7 @@ class CategoryServiceTest {
         ProductCategoryRequest request = new ProductCategoryRequest("Test", true);
         ProductCategory category = new ProductCategory("Test", true).setId(1L);
 
-        when(repository.existsByName(anyString()))
+        when(repository.existsByName("Test"))
             .thenReturn(false);
 
         when(repository.save(any(ProductCategory.class)))
@@ -47,7 +49,7 @@ class CategoryServiceTest {
 
         assertEquals(ProductCategoryResponse.fromEntity(category), result);
 
-        verify(repository).existsByName(anyString());
+        verify(repository).existsByName("Test");
         verify(repository).save(any(ProductCategory.class));
     }
 
@@ -55,7 +57,7 @@ class CategoryServiceTest {
     void shouldRejectWhenNameAlreadyExists() {
         ProductCategoryRequest request = new ProductCategoryRequest("Test", true);
 
-        when(repository.existsByName(anyString()))
+        when(repository.existsByName("Test"))
             .thenReturn(true);
 
         assertThrows(
@@ -63,7 +65,8 @@ class CategoryServiceTest {
             () -> service.register(request)
         );
 
-        verify(repository).existsByName(anyString());
+        verify(repository).existsByName("Test");
+        verify(repository, never()).save(any(ProductCategory.class));
     }
 
     @Test
@@ -87,13 +90,13 @@ class CategoryServiceTest {
     void shouldGetCategoryById() {
         ProductCategory category = new ProductCategory("Test", true).setId(1L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(category));
+        when(repository.findById(1L)).thenReturn(Optional.of(category));
 
-        ProductCategoryResponse result = service.getById(anyLong());
+        ProductCategoryResponse result = service.getById(1L);
 
         assertEquals(ProductCategoryResponse.fromEntity(category), result);
 
-        verify(repository).findById(anyLong());
+        verify(repository).findById(1L);
     }
 
     @Test
@@ -110,65 +113,95 @@ class CategoryServiceTest {
 
     @Test
     void shouldUpdateCategory() {
-        ProductCategoryRequest request = new ProductCategoryRequest("Test", true);
+        ProductCategoryRequest request = new ProductCategoryRequest("Updated", true);
         ProductCategory category = new ProductCategory("Test", true).setId(1L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(category));
+        when(repository.findById(1L)).thenReturn(Optional.of(category));
 
-        ProductCategoryResponse result = service.update(anyLong(), request);
+        when(repository.existsByNameAndIdNot("Updated", 1L)).thenReturn(false);
 
-        assertEquals(ProductCategoryResponse.fromEntity(category), result);
+        ProductCategoryResponse result = service.update(1L, request);
 
-        verify(repository).findById(anyLong());
+        assertEquals("Updated", result.name());
+        assertTrue(result.active());
+
+        verify(repository).findById(1L);
+        verify(repository).existsByNameAndIdNot("Updated", 1L);
+    }
+
+    void shouldRejectUpdateWhenNameExistsInAnotherCategory() {
+        ProductCategoryRequest request = new ProductCategoryRequest("Updated", true);
+        ProductCategory category = new ProductCategory("Test", true).setId(1L);
+
+        when(repository.findById(1L)).thenReturn(Optional.of(category));
+
+        when(repository.existsByNameAndIdNot("Updated", 1L)).thenReturn(true);
+
+        assertThrows(
+            ConflictException.class, 
+            () -> service.update(1L, request)
+        );
+
+        verify(repository).findById(1L);
+        verify(repository).existsByNameAndIdNot("Updated", 1L);
     }
 
     @Test
     void shouldDeactivateCategory() {
         ProductCategory category = new ProductCategory("Test", true).setId(1L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(category));
+        when(repository.findById(1L)).thenReturn(Optional.of(category));
 
-        service.deactivate(anyLong());
+        ProductCategoryResponse result = service.deactivate(1L);
 
-        assertFalse(category.getActive());
+        assertFalse(result.active());
 
-        verify(repository).findById(anyLong());
+        verify(repository).findById(1L);
     }
 
     @Test
     void shouldActivateCategory() {
         ProductCategory category = new ProductCategory("Test", false).setId(1L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(category));
+        when(repository.findById(1L)).thenReturn(Optional.of(category));
 
-        service.activate(anyLong());
+        ProductCategoryResponse result = service.activate(1L);
 
-        assertTrue(category.getActive());
+        assertTrue(result.active());
 
-        verify(repository).findById(anyLong());
+        verify(repository).findById(1L);
     }
 
     @Test
     void shouldDeleteCategory() {
         ProductCategory category = new ProductCategory("Test", false).setId(1L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(category));
+        when(repository.findById(1L)).thenReturn(Optional.of(category));
 
-        service.delete(anyLong());
+        when(productRepository.existsByCategoryId(1L)).thenReturn(false);
 
-        verify(repository).findById(anyLong());
-        verify(repository).delete(any(ProductCategory.class));
+        service.delete(1L);
+
+        verify(repository).findById(1L);
+        verify(productRepository).existsByCategoryId(1L);
+        verify(repository).delete(category);
     }
 
     @Test
-    void shouldRejectDeleteWhenCategoryIsUnactive() {
+    void shouldRejectDeleteWhenCategoryHasProducts() {
         ProductCategory category = new ProductCategory("Test", true).setId(1L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(category));
+        when(repository.findById(1L)).thenReturn(Optional.of(category));
 
-        service.delete(anyLong());
+        when(productRepository.existsByCategoryId(1L)).thenReturn(true);
+        
+        assertThrows(
+            ConflictException.class, 
+            () -> service.delete(1L)
+        );
 
-        verify(repository).findById(anyLong());
+        verify(repository).findById(1L);
+        verify(productRepository).existsByCategoryId(1L);
         verify(repository, never()).delete(any(ProductCategory.class));
     }
 }

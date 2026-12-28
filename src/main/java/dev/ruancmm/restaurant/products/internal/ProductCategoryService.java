@@ -12,9 +12,11 @@ import dev.ruancmm.restaurant.core.ResourceNotFoundException;
 class ProductCategoryService {
 
     private final ProductCategoryRepository repository;
+    private final ProductRepository productRepository;
 
-    ProductCategoryService(ProductCategoryRepository repository) {
+    ProductCategoryService(ProductCategoryRepository repository, ProductRepository productRepository) {
         this.repository = repository;
+        this.productRepository = productRepository;
     }
 
     @Transactional
@@ -43,27 +45,35 @@ class ProductCategoryService {
     @Transactional
     ProductCategoryResponse update(Long id, ProductCategoryRequest request) {
         ProductCategory category = find(id);
+        if (repository.existsByNameAndIdNot(request.name(), id)) {
+            throw new ConflictException("Category name already exists: " + request.name());
+        }
 
         category.update(request.name(), request.active());
         return ProductCategoryResponse.fromEntity(category);
     }
 
     @Transactional
-    void deactivate(Long id) {
-        find(id).deactivate();
+    ProductCategoryResponse deactivate(Long id) {
+        ProductCategory category = find(id);
+        category.deactivate();
+        return ProductCategoryResponse.fromEntity(category);
     }
 
     @Transactional
-    void activate(Long id) {
-        find(id).activate();
+    ProductCategoryResponse activate(Long id) {
+        ProductCategory category = find(id);
+        category.activate();
+        return ProductCategoryResponse.fromEntity(category);
     }
 
     @Transactional
     void delete(Long id) {
         ProductCategory category = find(id);
-        if (!category.getActive()) {
-            repository.delete(category);
+        if (productRepository.existsByCategoryId(id)) {
+            throw new ConflictException("Category " + category.getName() + " contains products. Move or delete the products, or deactivate category.");
         } 
+        repository.delete(category);
     }
 
     private ProductCategory find(Long id) {

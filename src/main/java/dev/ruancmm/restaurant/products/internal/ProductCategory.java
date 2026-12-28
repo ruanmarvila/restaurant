@@ -37,12 +37,12 @@ class ProductCategory {
 
     void activate() { this.active = true; }
 
-    private String validateName(String name) {
+    private static String validateName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("name must not be blank");
         }
         if (name.length() > 100) {
-            throw new IllegalArgumentException("name must not be greater then 100");
+            throw new IllegalArgumentException("name must not be greater than 100");
         }
         return name;
     }

@@ -6,14 +6,20 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.junit.jupiter.MockitoExtension;
 
-@ExtendWith(MockitoExtension.class)
 class CategoryEntityTest {
+
+    @Test
+    void shouldAcceptNameWith100Characters() {
+        String name = "a".repeat(100);
+
+        ProductCategory category = new ProductCategory(name, true);
+
+        assertEquals(name, category.getName());
+    }
 
     @ParameterizedTest
     @NullAndEmptySource
@@ -34,13 +40,23 @@ class CategoryEntityTest {
             () -> new ProductCategory("a".repeat(101), true)
         );
 
-        assertEquals("name must not be greater then 100", exception.getMessage());
+        assertEquals("name must not be greater than 100", exception.getMessage());
     }
 
     @Test
     void shouldUseTrueAsDefaultValueWhenActiveIsNull() {
         ProductCategory category = new ProductCategory("a", null);
 
+        assertTrue(category.getActive());
+    }
+
+    @Test
+    void shouldUpdateCategory() {
+        ProductCategory category = new ProductCategory("old", false);
+
+        category.update("new", true);
+
+        assertEquals("new", category.getName());
         assertTrue(category.getActive());
     }
 
@@ -67,7 +83,20 @@ class CategoryEntityTest {
             () -> category.update("a".repeat(101), true)
         );
 
-        assertEquals("name must not be greater then 100", exception.getMessage());
+        assertEquals("name must not be greater than 100", exception.getMessage());
+    }
+
+    @Test
+    void shouldNotChangeCategoryWhenUpdateNameIsInvalid() {
+        ProductCategory category = new ProductCategory("test", false);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> category.update("", true)
+        );
+
+        assertEquals("test", category.getName());
+        assertFalse(category.getActive());
     }
 
     @Test
