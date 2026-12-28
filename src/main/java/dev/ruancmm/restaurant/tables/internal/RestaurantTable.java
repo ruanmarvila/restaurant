@@ -46,9 +46,14 @@ class RestaurantTable {
     }
 
     void update(Integer number, String description, Integer capacity) {
-        this.number = requirePositive(number, "number");
+        Integer validatedNumber = requirePositive(number, "number");
+        Integer validatedCapacity = capacity == null
+            ? DEFAULT_CAPACITY
+            : requirePositive(capacity, "capacity");
+
+        this.number = validatedNumber;
         this.description = description;
-        this.capacity = capacity == null ? DEFAULT_CAPACITY : requirePositive(capacity, "capacity");
+        this.capacity = validatedCapacity;
     }
 
     void occupy() { move(Set.of(TableStatus.FREE), TableStatus.OCCUPIED); }
@@ -100,6 +105,5 @@ class RestaurantTable {
     Integer getCapacity() { return capacity; }
     TableStatus getStatus() { return status; }
 
-    // Using in tests
     RestaurantTable setId(Long id) { this.id = id; return this; }
 }

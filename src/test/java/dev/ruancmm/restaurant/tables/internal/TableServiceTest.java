@@ -7,6 +7,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -21,6 +23,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 
 import dev.ruancmm.restaurant.core.ConflictException;
@@ -66,6 +69,8 @@ class TableServiceTest {
           ConflictException.class,
           () -> service.create(request)
         );
+
+        verify(repository, never()).save(any(RestaurantTable.class));
     }
 
     @Test
@@ -112,7 +117,7 @@ class TableServiceTest {
 
         assertEquals(TableResponse.fromEntity(table), result);
 
-        verify(repository).findById(anyLong());
+        verify(repository).findById(3L);
     }
 
     @Test
@@ -163,6 +168,21 @@ class TableServiceTest {
     }
 
     @Test
+    void shouldRejectUpdateWhenTableIsNotFound() {
+        TableRequest request = new TableRequest(6, "Test table", 4);
+        
+        when(repository.findById(anyLong()))
+            .thenReturn(Optional.empty());
+
+        assertThrows(
+            ResourceNotFoundException.class,
+            () -> service.update(10L, request)
+        );
+
+        verify(repository, never()).existsByNumberAndIdNot(anyInt(), anyLong());
+    }
+
+    @Test
     void shouldRejectUpdateWhenNumberExistsInAnotherTable() {
         TableRequest request = new TableRequest(6, "Test table", 4);
         RestaurantTable table = new RestaurantTable(5, null, 2).setId(10L);
@@ -198,16 +218,31 @@ class TableServiceTest {
         RestaurantTable table2 = new RestaurantTable(2, null, 4).setId(4L);
         RestaurantTable table3 = new RestaurantTable(3, null, 2).setId(8L);
         List<RestaurantTable> tables = List.of(table1, table2, table3);
+        List<Long> ids = List.of(1L, 4L, 8L);
 
         when(repository.findAllById(anyCollection()))
             .thenReturn(tables);
 
-        Map<Long, TableSummary> result = service.findAllByIds(anyCollection());
+        Map<Long, TableSummary> result = service.findAllByIds(ids);
 
         assertEquals(tables.stream().map(RestaurantTable::toSummary).collect(Collectors.toMap(TableSummary::id, Function.identity())), result);
         assertEquals(3, result.size());
 
-        verify(repository).findAllById(anyCollection());
+        verify(repository).findAllById(ids);
+    }
+
+    @Test
+    void shouldReturnAnEmptyMap() {
+        List<Long> ids = List.of();
+
+        when(repository.findAllById(ids))
+            .thenReturn(List.of());
+
+        Map<Long, TableSummary> result = service.findAllByIds(ids);
+
+        assertTrue(result.isEmpty());
+
+        verify(repository).findAllById(ids);
     }
 
     @Test
@@ -223,8 +258,20 @@ class TableServiceTest {
     }
 
     @Test
+    void shouldRejectOccupyWhenTableIsNotFound() {
+        when(repository.findById(anyLong()))
+            .thenReturn(Optional.empty());
+
+        assertThrows(
+            ResourceNotFoundException.class,
+            () -> service.occupy(999L)
+        );
+    }
+
+    @Test
     void shouldReleaseTable() {
         RestaurantTable table = new RestaurantTable(1, null, null);
+        table.occupy();
 
         when(repository.findById(anyLong()))
             .thenReturn(Optional.of(table));
@@ -249,6 +296,7 @@ class TableServiceTest {
     @Test
     void shouldActivateTable() {
         RestaurantTable table = new RestaurantTable(1, null, null);
+        table.deactivate();
 
         when(repository.findById(anyLong()))
             .thenReturn(Optional.of(table));
@@ -268,5 +316,42 @@ class TableServiceTest {
 
         verify(repository).delete(table);
         verify(repository).flush();
+    }
+
+    @Test
+    void shouldRejectDeleteWhenTableIsOccupied() {
+        RestaurantTable table = new RestaurantTable(1, null, null).setId(1L);
+        table.occupy();
+
+        when(repository.findById(1L))
+            .thenReturn(Optional.of(table));
+
+        assertThrows(
+            ConflictException.class,
+            () -> service.delete(1L)
+        );
+
+        verify(repository, never()).delete(any(RestaurantTable.class));
+    }
+
+    @Test
+    void shouldRejectDeleteWhenTableHasHistory() {
+        RestaurantTable table = new RestaurantTable(1, null, null).setId(1L);
+
+        when(repository.findById(1L))
+            .thenReturn(Optional.of(table));
+
+        doThrow(new DataIntegrityViolationException("Foreign key violation"))
+            .when(repository).flush();
+
+        ConflictException exception = assertThrows(
+            ConflictException.class,
+            () -> service.delete(1L)
+        );
+
+        assertEquals(
+            "Table 1 has history and cannot be deleted; deactivate is instead",
+            exception.getMessage()
+        );
     }
 }

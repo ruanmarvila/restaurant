@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -17,6 +18,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -56,7 +60,7 @@ class TableControllerTest {
             .andExpect(jsonPath("$.number").value(1))
             .andExpect(jsonPath("$.status").value("FREE"));
 
-        verify(service).create(any(TableRequest.class));
+        verify(service).create(new TableRequest(1, null, 4));
     }
 
     @Test
@@ -76,6 +80,59 @@ class TableControllerTest {
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.status").value(409))
             .andExpect(jsonPath("$.messages[0]").value("Table number already exists: 1"));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(ints = {0, -1})
+    void shouldReturn422WhenNumberIsInvalid(Integer number) throws Exception {
+        mockMvc.perform(post("/tables")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "number":%s,
+                    "description":null,
+                    "capacity":4
+                }
+                """.formatted(number == null ? "null" : number)))
+            .andExpect(status().isUnprocessableContent());
+
+        verifyNoInteractions(service);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    void shouldReturn422WhenCapacityIsInvalid(Integer capacity) throws Exception {
+        mockMvc.perform(post("/tables")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "number":1,
+                    "description":null,
+                    "capacity":%d
+                }
+                """.formatted(capacity)))
+            .andExpect(status().isUnprocessableContent());
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void shouldReturn422WhenDescriptionExceeds100Characters() throws Exception {
+        String description = "a".repeat(101);
+
+        mockMvc.perform(post("/tables")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "number":1,
+                    "description":"%s",
+                    "capacity":4
+                }
+                """.formatted(description)))
+            .andExpect(status().isUnprocessableContent());
+
+        verifyNoInteractions(service);
     }
 
     @Test
@@ -99,6 +156,17 @@ class TableControllerTest {
     }
 
     @Test
+    void shouldReturnEmptyList() throws Exception {
+        when(service.findAll()).thenReturn(List.of());
+
+        mockMvc.perform(get("/tables"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(0));
+
+        verify(service).findAll();
+    }
+
+    @Test
     void shouldFindTableById() throws Exception {
         TableResponse response = new TableResponse(1L, 1, null, 2, TableStatus.INACTIVE);
 
@@ -110,7 +178,7 @@ class TableControllerTest {
             .andExpect(jsonPath("$.number").value(1))
             .andExpect(jsonPath("$.status").value("INACTIVE"));
 
-        verify(service).findById(anyLong());
+        verify(service).findById(1L);
     }
 
     @Test
@@ -143,7 +211,7 @@ class TableControllerTest {
             .andExpect(jsonPath("$.number").value(5))
             .andExpect(jsonPath("$.status").value("FREE"));
 
-        verify(service).update(anyLong(), any(TableRequest.class));
+        verify(service).update(3L, new TableRequest(5, null, 6));
     }
 
     @Test
@@ -166,6 +234,20 @@ class TableControllerTest {
     }
 
     @Test
+    void shouldReturn422WhenNumberIsInvalid() throws Exception {
+        mockMvc.perform(put("/tables/{id}", 3L)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "number": 0,
+                    "description": null,
+                    "capacity": 4
+                }
+                """))
+            .andExpect(status().isUnprocessableContent());     
+    }
+
+    @Test
     void shouldDeactivateTable() throws Exception {
         TableResponse response = new TableResponse(1L, 1, null, 2, TableStatus.INACTIVE);
 
@@ -175,7 +257,7 @@ class TableControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("INACTIVE"));
 
-        verify(service).deactivate(anyLong());
+        verify(service).deactivate(1L);
     }
 
     @Test
@@ -188,7 +270,7 @@ class TableControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("FREE"));
 
-        verify(service).activate(anyLong());
+        verify(service).activate(1L);
     }
 
     @Test
@@ -196,7 +278,7 @@ class TableControllerTest {
         mockMvc.perform(delete("/tables/{id}", 1L))
             .andExpect(status().isNoContent());
 
-        verify(service).delete(anyLong());
+        verify(service).delete(1L);
     }
 
     @Test

@@ -26,7 +26,7 @@ class TableRepositoryTest {
     private EntityManager em;
 
     @Test
-    void shouldReturnTrueInExistsByNumber() {
+    void shouldReturnTrueWhenNumberExists() {
         RestaurantTable table = new RestaurantTable(10, "Table", 2);
         repository.save(table);
 
@@ -39,14 +39,14 @@ class TableRepositoryTest {
     }
 
     @Test
-    void shouldReturnFalseInExistsByNumber() {
+    void shouldReturnFalseWhenNumberDoesNotExist() {
         boolean result = repository.existsByNumber(999);
 
         assertFalse(result);
     }
 
     @Test
-    void shouldReturnTrueWhenNumberExistsInOtherTable() {
+    void shouldReturnTrueWhenNumberExistsInAnotherTable() {
         RestaurantTable table = new RestaurantTable(11, "Table", 2);
         RestaurantTable table2 = new RestaurantTable(12, "Table", 2);
         repository.saveAll(List.of(table, table2));
@@ -60,7 +60,7 @@ class TableRepositoryTest {
     }
 
     @Test
-    void shouldReturnFalseInExistsByNumberAndIdNot() {
+    void shouldReturnFalseWhenNumberDoesNotExistInAnotherTable() {
         boolean result = repository.existsByNumberAndIdNot(999, 1L);
 
         assertFalse(result);

@@ -1,19 +1,20 @@
 package dev.ruancmm.restaurant.tables.internal;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import dev.ruancmm.restaurant.core.ConflictException;
+import dev.ruancmm.restaurant.tables.TableSummary;
 
-@ExtendWith(MockitoExtension.class)
 class TableEntityTest {
 
     private RestaurantTable table;
@@ -56,6 +57,13 @@ class TableEntityTest {
     }
 
     @Test
+    void shouldReleaseDoesNothingWhenTableIsAlreadyFree() {
+        table.release();
+
+        assertEquals(TableStatus.FREE, table.getStatus());
+    }
+
+    @Test
     void shouldRejectReleaseWhenTableIsInactive() {
         table.deactivate();
 
@@ -68,7 +76,7 @@ class TableEntityTest {
     }
 
     @Test
-    void shouldChangesStatusToInactive() {
+    void shouldChangeStatusToInactive() {
         table.deactivate();
 
         assertEquals(TableStatus.INACTIVE, table.getStatus());
@@ -95,16 +103,28 @@ class TableEntityTest {
     }
 
     @Test
-    void shouldActivateDoesNotFreeAOccupiedTable() {
+    void shouldNotChangeStatusWhenActivatingAnOccupiedTable() {
         table.occupy();
+
         table.activate();
 
-        ConflictException exception = assertThrows(
-            ConflictException.class, 
-            table::occupy
-        );
+        assertEquals(TableStatus.OCCUPIED, table.getStatus());
+    }
 
-        assertEquals("table 1 cannot change from OCCUPIED to OCCUPIED", exception.getMessage());
+    @Test
+    void shouldActivateInactiveTable() {
+        table.deactivate();
+
+        table.activate();
+
+        assertEquals(TableStatus.FREE, table.getStatus());
+    }
+
+    @Test
+    void shouldActivateDoesNothingWhenTableIsAlreadyFree() {
+        table.activate();
+
+        assertEquals(TableStatus.FREE, table.getStatus());
     }
 
     @ParameterizedTest
@@ -121,7 +141,7 @@ class TableEntityTest {
 
     @ParameterizedTest
     @ValueSource(ints = {0, -1})
-    void shoudlRejectWhenCapacityIsNegativeOrZero(Integer capacity) {
+    void shouldRejectWhenCapacityIsNegativeOrZero(Integer capacity) {
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
             () -> new RestaurantTable(1, null, capacity)
@@ -135,5 +155,68 @@ class TableEntityTest {
         RestaurantTable table = new RestaurantTable(1, null, null);
 
         assertEquals(4, table.getCapacity());
+    }
+
+    @Test
+    void shouldUpdateTableSuccessfully() {
+        table.update(2, "Near the window", 6);
+
+        assertAll(
+            () -> assertEquals(2, table.getNumber()),
+            () -> assertEquals("Near the window", table.getDescription()),
+            () -> assertEquals(6, table.getCapacity())
+        );
+    }
+
+    @Test
+    void shouldUseDefaultCapacityWhenUpdatingWithNull() {
+        table.update(2, "Near the window", null);
+
+        assertEquals(4, table.getCapacity());
+    }
+
+    @Test
+    void shouldNotUpdateWhenCapacityIsInvalid() {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> table.update(2, "New description", -1)
+        );
+
+        assertAll(
+            () -> assertEquals(1, table.getNumber()),
+            () -> assertNull(table.getDescription()),
+            () -> assertEquals(4, table.getCapacity())
+        );
+    }
+
+    @Test
+    void shouldAllowDeletionWhenTableIsFree() {
+        assertDoesNotThrow(table::requireDeletable);
+    }
+
+    @Test
+    void shouldRejectDeletionWhenTableIsOccupied() {
+        table.occupy();
+
+        ConflictException exception = assertThrows(
+            ConflictException.class,
+            table::requireDeletable
+        );
+
+        assertEquals("table 1 is in use", exception.getMessage());
+    }
+
+    @Test
+    void shouldConvertToTableSummary() {
+        table.setId(10L);
+
+        TableSummary summary = table.toSummary();
+
+        assertAll(
+            () -> assertEquals(10L, summary.id()),
+            () -> assertEquals(1, summary.number()),
+            () -> assertNull(summary.description()),
+            () -> assertEquals(4, summary.capacity())
+        );
     }
 }

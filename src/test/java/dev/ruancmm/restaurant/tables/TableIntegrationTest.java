@@ -29,7 +29,7 @@ class TableIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
-    void shouldReleaseAfterOccupyFreeTable() throws Exception {
+    void shouldReleaseOccupiedTable() throws Exception {
         long tableId = api.createTable(1);
         tableApi.occupy(tableId);
         tableApi.release(tableId);
@@ -38,7 +38,7 @@ class TableIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
-    void shouldReturn404WhenOccupyUnknownTable() {
+    void shouldRejectWhenOccupyUnknownTable() {
         assertThrows(ResourceNotFoundException.class, () -> tableApi.occupy(999L));
     }
 
@@ -49,6 +49,7 @@ class TableIntegrationTest extends IntegrationTestBase {
         TableSummary result = tableApi.getById(tableId);
 
         assertEquals(1, result.number());
+        assertEquals(4, result.capacity());
     }
 
     @Test
@@ -89,6 +90,7 @@ class TableIntegrationTest extends IntegrationTestBase {
         tableApi.occupy(tableId);
 
         api.deleteTable(tableId).andExpect(status().isConflict());
+        api.getTable(tableId).andExpect(jsonPath("$.status").value("OCCUPIED"));
     }
 
     private String statusOf(long tableId) {
