@@ -81,4 +81,6 @@ class Order {
     Instant getClosedAt() { return closedAt; }
     OrderStatus getStatus() { return status; }
     String getObservation() { return observation; }
+
+    Order setId(Long id) { this.id = id; return this; }
 }

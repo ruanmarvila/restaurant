@@ -60,15 +60,14 @@ class OrderItem {
         Long productId, 
         Integer quantity, 
         BigDecimal unitPrice, 
-        String observation, 
-        OrderItemStatus status
+        String observation
     ) {
-        this.order = order;
-        this.productId = productId;
-        setQuantity(quantity);
-        setUnitPrice(unitPrice);
+        this.order = requireOrder(order);
+        this.productId = requireProduct(productId);
+        this.quantity = validateQuantity(quantity);
+        this.unitPrice = validateUnitPrice(unitPrice);
         this.observation = observation;
-        setStatus(status);
+        this.status = OrderItemStatus.PENDING;
     }
 
     void changeStatus(OrderItemStatus next, Instant now) {
@@ -93,25 +92,38 @@ class OrderItem {
     }
 
     long minutesInPreparation(Instant now) {
-        return Duration.between(preparationStartedAt, now).toMinutes();
+    if (preparationStartedAt == null) {
+        throw new IllegalStateException("Preparation has not started");
+    }
+    return Duration.between(preparationStartedAt, now).toMinutes();
+}
+
+    private static Long requireProduct(Long id) {
+        if (id == null || id <= 0) {
+            throw new IllegalArgumentException("product id must be positive");
+        }
+        return id;
     }
 
-    void setQuantity(Integer quantity) {
+    private static Order requireOrder(Order order) {
+        if (order == null) {
+            throw new IllegalArgumentException("order must not be null");
+        }
+        return order;
+    }
+
+    private static Integer validateQuantity(Integer quantity) {
         if (quantity == null || quantity <= 0) {
             throw new IllegalArgumentException("quantity must be greater than zero");
         }
-        this.quantity = quantity;
+        return quantity;
     }
 
-    void setUnitPrice(BigDecimal unitPrice) {
+    private static BigDecimal validateUnitPrice(BigDecimal unitPrice) {
         if (unitPrice == null || unitPrice.signum() < 0) {
             throw new IllegalArgumentException("unit price must be zero or greater");
         }
-        this.unitPrice = unitPrice;
-    }
-
-    void setStatus(OrderItemStatus status) {
-        this.status = status != null ? status : OrderItemStatus.PENDING;
+        return unitPrice;
     }
 
     Long getId() { return id; }

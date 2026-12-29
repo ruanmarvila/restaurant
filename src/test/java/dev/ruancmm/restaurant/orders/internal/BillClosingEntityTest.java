@@ -7,12 +7,9 @@ import java.math.BigDecimal;
 
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.junit.jupiter.MockitoExtension;
 
-@ExtendWith(MockitoExtension.class)
 class BillClosingEntityTest {
 
     private final Order order = new Order(1L, null, null);

@@ -50,14 +50,21 @@ class BillClosing {
         BigDecimal discount, 
         BigDecimal total
     ) {
-        this.order = order;
+        this.order = requireOrder(order);
         this.subtotal = requireNonNegative("subtotal", subtotal);
         this.serviceFee = requireNonNegative("service fee", serviceFee);
         this.discount = requireNonNegative("discount", discount);
         this.total = requireNonNegative("total", total);
     }
 
-    private BigDecimal requireNonNegative(String field, BigDecimal value) {
+    private static Order requireOrder(Order order) {
+        if (order == null) {
+            throw new IllegalArgumentException("order must not be null");
+        }
+        return order;
+    }
+
+    private static BigDecimal requireNonNegative(String field, BigDecimal value) {
         if (value == null || value.signum() < 0) {
             throw new IllegalArgumentException(field + " must be zero or greater");
         }

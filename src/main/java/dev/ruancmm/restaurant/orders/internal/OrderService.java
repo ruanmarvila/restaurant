@@ -58,11 +58,11 @@ class OrderService {
     Page<OrderResponse> list(Pageable pageable) {
         Page<Order> page = repository.findAll(pageable);
 
-        Set<Long> itemIds = page.getContent().stream()
+        Set<Long> tableIds = page.getContent().stream()
             .map(Order::getTableId)
             .collect(Collectors.toSet());
         
-        Map<Long, TableSummary> tables = tableApi.findAllByIds(itemIds);
+        Map<Long, TableSummary> tables = tableApi.findAllByIds(tableIds);
 
         return page.map(order -> OrderResponse.fromEntity(order, tables.get(order.getTableId())));
     }
@@ -90,7 +90,7 @@ class OrderService {
 
         OrderItem item = new OrderItem(
             order, product.id(), request.quantity(), product.price(), 
-            request.observation(), OrderItemStatus.PENDING);
+            request.observation());
 
         return OrderItemResponse.fromEntity(itemRepository.save(item), product);
     }

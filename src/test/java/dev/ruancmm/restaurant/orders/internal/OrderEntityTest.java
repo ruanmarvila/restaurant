@@ -1,5 +1,6 @@
 package dev.ruancmm.restaurant.orders.internal;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -7,15 +8,12 @@ import java.time.Instant;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import dev.ruancmm.restaurant.core.ConflictException;
 
-@ExtendWith(MockitoExtension.class)
 class OrderEntityTest {
 
     private Order order;
@@ -32,9 +30,14 @@ class OrderEntityTest {
 
     @Test
     void shouldCloseOrder() {
-        order.close(Instant.now());
+        Instant now = Instant.now();
 
-        assertEquals(OrderStatus.CLOSED, order.getStatus());
+        order.close(now);
+
+        assertAll(
+            () -> assertEquals(OrderStatus.CLOSED, order.getStatus()),
+            () -> assertEquals(now, order.getClosedAt())
+        );
     }
 
     @Test
@@ -58,22 +61,32 @@ class OrderEntityTest {
     }
 
     @Test
-    void shouldRejectWhenStatusNotTransitionToPaid() {
-        ConflictException notClosed = assertThrows(
+    void shouldRejectPaymentWhenOrderIsOpen() {
+        ConflictException exception = assertThrows(
             ConflictException.class,
             () -> order.markPaid()
         );
 
+        assertEquals(
+            "bill is not closed or was already paid",
+            exception.getMessage()
+        );
+    }
+
+    @Test
+    void shouldRejectPaymentWhenOrderIsAlreadyPaid() {
         order.close(Instant.now());
         order.markPaid();
 
-        ConflictException alreadyPaid = assertThrows(
+        ConflictException exception = assertThrows(
             ConflictException.class,
             () -> order.markPaid()
         );
 
-        assertEquals("bill is not closed or was already paid", notClosed.getMessage());
-        assertEquals("bill is not closed or was already paid", alreadyPaid.getMessage());
+        assertEquals(
+            "bill is not closed or was already paid",
+            exception.getMessage()
+        );
     }
 
     @ParameterizedTest
