@@ -58,12 +58,12 @@ class Product {
         Boolean available,
         Integer preparationTimeMinutes
     ) {
-        this.category = category;
-        setName(name);
+        this.category = requireCategory(category);
+        this.name = validateName(name);
         this.description = description;
-        setPrice(price);
-        setAvailable(available);
-        setPreparationTimeMinutes(preparationTimeMinutes);
+        this.price = validatePrice(price);
+        this.available = available != null ? available : true;
+        this.preparationTimeMinutes = validatePreparationTime(preparationTimeMinutes);
     }
 
     void update(
@@ -74,44 +74,53 @@ class Product {
         Boolean available,
         Integer preparationTimeMinutes
     ) {
-        this.category = category;
-        setName(name);
+        ProductCategory validatedCategory = requireCategory(category);
+        String validatedName = validateName(name);
+        BigDecimal validatedPrice = validatePrice(price);
+        Integer validatedTime = validatePreparationTime(preparationTimeMinutes);
+
+        this.category = validatedCategory;
+        this.name = validatedName;
         this.description = description;
-        setPrice(price);
-        setAvailable(available);
-        setPreparationTimeMinutes(preparationTimeMinutes);
+        this.price = validatedPrice;
+        this.available = available != null ? available : true;
+        this.preparationTimeMinutes = validatedTime;
     }
 
     void enable() { this.available = true; }
 
     void disable() { this.available = false; }
 
-    void setName(String name) {
+    private static ProductCategory requireCategory(ProductCategory category) {
+        if (category == null) {
+            throw new IllegalArgumentException("category must not be null");
+        }
+        return category;
+    }
+
+    private static String validateName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("name must not be blank");
         }
         if (name.length() > 150) {
-            throw new IllegalArgumentException("name must not be greater then 150");
+            throw new IllegalArgumentException("name must not be greater than 150");
         }
-        this.name = name;
+
+        return name;
     }
 
-    void setPrice(BigDecimal price) {
+    private static BigDecimal validatePrice(BigDecimal price) {
         if (price == null || price.signum() < 0) {
             throw new IllegalArgumentException("price must be zero or greater");
         }
-        this.price = price;
+        return price;
     }
 
-    void setAvailable(Boolean available) {
-        this.available = available != null ? available : true;
-    }
-
-    void setPreparationTimeMinutes(Integer preparationTimeMinutes) {
-        if (preparationTimeMinutes != null && preparationTimeMinutes < 0) {
+    private static Integer validatePreparationTime(Integer time) {
+        if (time != null && time < 0) {
             throw new IllegalArgumentException("preparationTimeMinutes must not be negative");
         }
-        this.preparationTimeMinutes = preparationTimeMinutes;
+        return time;
     }
 
     ProductSummary toSummary() {
