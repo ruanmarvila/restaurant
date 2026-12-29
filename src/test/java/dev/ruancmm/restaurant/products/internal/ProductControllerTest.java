@@ -32,7 +32,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-           
+
+import dev.ruancmm.restaurant.core.ConflictException;
 import dev.ruancmm.restaurant.core.ResourceNotFoundException;
 
 @WebMvcTest(ProductController.class)
@@ -70,6 +71,23 @@ class ProductControllerTest {
             .andExpect(jsonPath("$.name").value("Moqueca"))
             .andExpect(jsonPath("$.price").value(89.90))
             .andExpect(jsonPath("$.available").value(true));
+    }
+
+    @Test
+    void shouldRejectRegisterWhenNameIsBlank() throws Exception {
+        mockMvc.perform(post("/products")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "categoryId": 1,
+                    "name": "",
+                    "price": 89.90,
+                    "available": true
+                }
+                """))
+            .andExpect(status().isUnprocessableContent());
+
+        verifyNoInteractions(service);
     }
 
     @Test
@@ -156,7 +174,25 @@ class ProductControllerTest {
     }
 
     @Test
-    void shouldReturn422() throws Exception {
+    void shouldReturn404WhenUpdatingProductNotFound() throws Exception {
+        doThrow(new ResourceNotFoundException("Product not found"))
+            .when(service).update(eq(999L), any(ProductRequest.class));
+
+        mockMvc.perform(put("/products/{id}", 999L)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "categoryId": 1,
+                    "name": "Moqueca",
+                    "price": 89.90,
+                    "available": true
+                }
+                """))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldRejectUpdateWhenPriceIsNegative() throws Exception {
         mockMvc.perform(put("/products/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
@@ -194,11 +230,21 @@ class ProductControllerTest {
     }
 
     @Test
-    void shouldReturn204WithEmptyBody() throws Exception {
+    void shouldDeleteProduct() throws Exception {
         mockMvc.perform(delete("/products/{id}", 1L))
             .andExpect(status().isNoContent())
             .andExpect(content().string(""));
 
         verify(service).delete(1L);
+    }
+
+    @Test
+    void shouldReturn409WhenProductHasHistory() throws Exception {
+        doThrow(new ConflictException(
+            "Product Moqueca has already been used. Disable it instead."
+        )).when(service).delete(1L);
+
+        mockMvc.perform(delete("/products/{id}", 1L))
+            .andExpect(status().isConflict());
     }
 }

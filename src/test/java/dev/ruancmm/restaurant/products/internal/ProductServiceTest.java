@@ -1,22 +1,21 @@
 package dev.ruancmm.restaurant.products.internal;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,13 +50,13 @@ class ProductServiceTest {
     void shouldGetProductById() {
         var product = new Product(category, "Suco de Uva", null, new BigDecimal("13.90"), true, null).setId(1L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(product));
+        when(repository.findById(1L)).thenReturn(Optional.of(product));
 
-        ProductSummary result = service.getById(anyLong());
+        ProductSummary result = service.getById(1L);
 
         assertEquals(product.toSummary(), result);
 
-        verify(repository).findById(anyLong());
+        verify(repository).findById(1L);
     }
 
     @Test
@@ -66,16 +65,17 @@ class ProductServiceTest {
             new Product(category, "Suco de Uva", null, new BigDecimal("13.90"), true, null).setId(1L),
             new Product(category, "Suco de Laranja", null, new BigDecimal("13.90"), true, null).setId(2L)
         );
+        List<Long> ids = List.of(1L, 2L);
 
-        when(repository.findAllById(anyCollection())).thenReturn(products);
+        when(repository.findAllById(ids)).thenReturn(products);
 
-        Map<Long, ProductSummary> result = service.findAllByIds(anyCollection());
+        Map<Long, ProductSummary> result = service.findAllByIds(ids);
 
-        assertEquals(
-            products.stream().map(Product::toSummary).collect(Collectors.toMap(ProductSummary::id, Function.identity())), result);
         assertEquals(2, result.size());
+        assertTrue(result.containsKey(1L));
+        assertTrue(result.containsKey(2L));
 
-        verify(repository).findAllById(anyCollection());
+        verify(repository).findAllById(ids);
     }
 
     @Test
@@ -83,7 +83,7 @@ class ProductServiceTest {
         var request = new ProductRequest(category.getId(), "Suco de Maracujá", null, new BigDecimal("13.90"), true, null);
         var product = new Product(category, "Suco de Maracujá", null, new BigDecimal("13.90"), true, null).setId(1L);
 
-        when(categoryRepository.findById(anyLong())).thenReturn(Optional.of(category));
+        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
 
         when(repository.save(any(Product.class))).thenReturn(product);
 
@@ -91,7 +91,7 @@ class ProductServiceTest {
 
         assertEquals(ProductResponse.fromEntity(product), result);
 
-        verify(categoryRepository).findById(anyLong());
+        verify(categoryRepository).findById(1L);
         verify(repository).save(any(Product.class));
     }
 
@@ -107,6 +107,7 @@ class ProductServiceTest {
         );
 
         verify(categoryRepository).findById(anyLong());
+        verifyNoInteractions(repository);
     }
 
     @Test
@@ -123,8 +124,11 @@ class ProductServiceTest {
 
         Page<ProductResponse> result = service.list(pageable);
 
-        assertEquals(2, result.getTotalElements());
-        assertEquals("Suco de Uva", result.getContent().get(0).name());
+        assertAll(
+            () -> assertEquals(2, result.getTotalElements()),
+            () -> assertEquals("Suco de Uva", result.getContent().get(0).name()),
+            () -> assertEquals("Suco de Laranja", result.getContent().get(1).name())
+        );
 
         verify(repository).findAll(any(Pageable.class));
     }
@@ -133,13 +137,13 @@ class ProductServiceTest {
     void shouldFindProductById() {
         var product = new Product(category, "Suco de Uva", null, new BigDecimal("13.90"), true, null).setId(1L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(product));
+        when(repository.findById(1L)).thenReturn(Optional.of(product));
 
-        ProductResponse result = service.findById(anyLong());
+        ProductResponse result = service.findById(1L);
 
         assertEquals(ProductResponse.fromEntity(product), result);
 
-        verify(repository).findById(anyLong());
+        verify(repository).findById(1L);
     }
 
     @Test
@@ -156,32 +160,48 @@ class ProductServiceTest {
 
     @Test
     void shouldUpdateProduct() {
-        var request = new ProductRequest(category.getId(), "Suco de Manga", null, new BigDecimal("13.90"), true, null);
-        var product = new Product(category, "Suco de Maracujá", null, new BigDecimal("13.90"), true, null).setId(1L);
+        ProductCategory anotherCategory =
+            new ProductCategory("Sobremesas", true).setId(2L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(product));
+        var request = new ProductRequest(
+            2L, "Suco de Manga", "Suco natural",
+            BigDecimal.TEN, false, 15
+        );
 
-        when(categoryRepository.findById(anyLong())).thenReturn(Optional.of(category));
+        var product = new Product(
+            category, "Suco de Maracujá", null,
+            new BigDecimal("13.90"), true, null
+        ).setId(1L);
 
-        ProductResponse result = service.update(anyLong(), request);
+        when(repository.findById(1L)).thenReturn(Optional.of(product));
+        when(categoryRepository.findById(2L)).thenReturn(Optional.of(anotherCategory));
 
-        assertEquals(ProductResponse.fromEntity(product), result);
+        ProductResponse result = service.update(1L, request);
 
-        verify(categoryRepository).findById(anyLong());
+        assertAll(
+            () -> assertEquals("Suco de Manga", result.name()),
+            () -> assertEquals("Suco natural", result.description()),
+            () -> assertEquals(BigDecimal.TEN, result.price()),
+            () -> assertFalse(result.available()),
+            () -> assertEquals(15, result.preparationTimeMinutes())
+        );
+
+        verify(repository).findById(1L);
+        verify(categoryRepository).findById(2L);
     }
 
     @Test
     void shouldEnableProduct() {
         var product = new Product(category, "Suco de Maracujá", null, new BigDecimal("13.90"), false, null).setId(1L);
 
-        when(repository.findById(anyLong())).thenReturn(Optional.of(product));
+        when(repository.findById(1L)).thenReturn(Optional.of(product));
 
-        ProductResponse result = service.enable(anyLong());
+        ProductResponse result = service.enable(1L);
 
         assertEquals(ProductResponse.fromEntity(product), result);
         assertTrue(result.available());
 
-        verify(repository).findById(anyLong());
+        verify(repository).findById(1L);
     }
 
     @Test
@@ -206,11 +226,12 @@ class ProductServiceTest {
 
         service.delete(1L);
 
-        verify(repository).delete(any(Product.class));
+        verify(repository).delete(product);
+        verify(repository).flush(); 
     }
 
     @Test
-    void shouldRejectDeleteWhenTableHasHistory() {
+    void shouldRejectDeleteWhenProductHasHistory() {
         Product product = new Product(category, "Suco de Maracujá", null, new BigDecimal("13.90"), false, null).setId(1L);
 
         when(repository.findById(1L))
@@ -230,5 +251,6 @@ class ProductServiceTest {
         );
 
         verify(repository).delete(product);
+        verify(repository).flush();
     }
 }
