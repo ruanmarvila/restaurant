@@ -127,6 +127,10 @@ class Product {
         return new ProductSummary(id, name, price, available, preparationTimeMinutes);
     }
 
+    MenuItemResponse toMenuItem() {
+        return new MenuItemResponse(name, description, price, preparationTimeMinutes);
+    }
+
     @PrePersist
     void prePersist() {
         createdAt = Instant.now();

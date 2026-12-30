@@ -190,6 +190,19 @@ class ProductEntityTest {
         );
     }
 
+    @Test
+    void shouldConvertToMenuItem() {
+        product.update(category, "Pudim", null, new BigDecimal("22.90"), true, 10);
+        MenuItemResponse response = product.toMenuItem();
+
+        assertAll(
+            () -> assertEquals("Pudim", response.name()),
+            () -> assertNull(response.description()),
+            () -> assertEquals(new BigDecimal("22.90"), response.price()),
+            () -> assertEquals(10, response.preparationTime())
+        );
+    }
+
     static Stream<BigDecimal> invalidValues() {
         return Stream.of(
             null,
