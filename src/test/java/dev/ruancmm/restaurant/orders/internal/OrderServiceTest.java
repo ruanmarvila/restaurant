@@ -52,8 +52,7 @@ class OrderServiceTest {
     private OrderService service;
 
     private Order createOrder(Long id, Long tableId, OrderStatus status) {
-        Order order = new Order(tableId, status, "Test order");
-        order.setId(id);
+        Order order = new Order(tableId, status, "Test order").setId(id);
         return order;
     }
 

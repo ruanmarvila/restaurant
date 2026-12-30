@@ -136,4 +136,6 @@ class OrderItem {
     Instant getPreparationStartedAt() { return preparationStartedAt; }
     Instant getReadyAt() { return readyAt; }
     Instant getDeliveredAt() { return deliveredAt; }
+
+    OrderItem setId(Long id) { this.id = id; return this; }
 }

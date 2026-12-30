@@ -71,7 +71,8 @@ class BillClosingService {
         BigDecimal total = subtotal.add(request.serviceFee().subtract(request.discount()));
 
         BillClosing closing = new BillClosing(
-            order, subtotal, request.serviceFee(), request.discount(), total);
+            order, subtotal, request.serviceFee(), request.discount(), total
+        );
 
         TableSummary table = tableApi.getById(order.getTableId());
 

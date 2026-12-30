@@ -31,12 +31,18 @@ class KitchenService {
     @Transactional(readOnly = true)
     List<KitchenItemResponse> listPendingItems() {
         List<OrderItem> items = itemRepository.findByStatusOrderByIdAsc(OrderItemStatus.PENDING);
+        if (items.isEmpty()) {
+            return List.of();
+        }
         return toResponse(items);
     }
 
     @Transactional(readOnly = true)
     List<KitchenItemResponse> listInPreparationItems() {
         List<OrderItem> items = itemRepository.findByStatusOrderByIdAsc(OrderItemStatus.IN_PREPARATION);
+        if (items.isEmpty()) {
+            return List.of();
+        }
         return toResponse(items);
     }
 
