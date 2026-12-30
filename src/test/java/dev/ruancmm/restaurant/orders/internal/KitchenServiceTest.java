@@ -112,8 +112,7 @@ class KitchenServiceTest {
 
         assertTrue(result.isEmpty());
 
-        verify(tableApi).findAllByIds(Set.of());
-        verify(productApi).findAllByIds(Set.of());
+        verifyNoInteractions(tableApi, productApi);
     }
 
     @Test
