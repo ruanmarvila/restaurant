@@ -1,7 +1,6 @@
 package dev.ruancmm.restaurant.payments.internal;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import dev.ruancmm.restaurant.orders.BillSummary;
 import dev.ruancmm.restaurant.orders.OrderApi;
@@ -23,7 +22,6 @@ class PaymentService {
         this.orderApi = orderApi;
     }
 
-    @Transactional
     PaymentResponse pay(Long orderId, PaymentMethod method) {
 
         BillSummary bill = orderApi.getPayableBill(orderId);

@@ -24,7 +24,7 @@ class Payment {
     @Column(name = "order_id", nullable = false)
     private Long orderId;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
@@ -33,7 +33,7 @@ class Payment {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private PaymentStatus status = PaymentStatus.PENDING;
+    private PaymentStatus status;
 
     @Column(name = "external_transaction_code", length = 100)
     private String externalTransactionCode;
@@ -49,12 +49,11 @@ class Payment {
     Payment(
         Long orderId,
         PaymentMethod paymentMethod,
-        PaymentStatus status,
         BigDecimal amount
     ) {
         this.orderId = orderId;
         this.paymentMethod = paymentMethod;
-        this.status = status;
+        this.status = PaymentStatus.PENDING;
         this.amount = amount;
     }
 
@@ -84,4 +83,6 @@ class Payment {
     String getExternalTransactionCode() { return externalTransactionCode; }
     Instant getPaidAt() { return paidAt; }
     Instant getCreatedAt() { return createdAt; }
+
+    Payment setId(Long id) { this.id = id; return this; }
 }

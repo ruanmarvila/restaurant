@@ -21,7 +21,7 @@ class PaymentRecorder {
 
     @Transactional
     Payment registerAttempt(Long orderId, PaymentMethod method, BigDecimal amount) {
-        return repository.save(new Payment(orderId, method, PaymentStatus.PENDING, amount));
+        return repository.save(new Payment(orderId, method, amount));
     }
 
     @Transactional
